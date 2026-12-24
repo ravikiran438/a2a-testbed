@@ -210,7 +210,8 @@ async def test_baseline_turns_a_known_failure_green_and_flags_stale_entries():
         plain = await run_sweep(url)
         assert plain.exit_code == 1
         failing = {r.id for r in plain.blocking}
-        assert DRIFT in failing
+        # Only the drift: the Action self-test's baseline accepts this one id.
+        assert failing == {DRIFT}, {r.id: r.result.detail for r in plain.blocking}
         baseline = parse_baseline(
             {
                 "accepted": [{"contract": cid, "reason": "router fix in flight"} for cid in failing]

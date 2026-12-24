@@ -87,7 +87,11 @@ def _drift_agent(base_url: str) -> Starlette:
                 "description": "advertises 1.0, serves 0.3",
                 "version": "1.0.0",
                 "supportedInterfaces": [
-                    {"url": base_url, "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}
+                    {
+                        "url": base_url.rstrip("/") + "/a2a/v1/",
+                        "protocolBinding": "JSONRPC",
+                        "protocolVersion": "1.0",
+                    }
                 ],
                 "capabilities": {},
                 "defaultInputModes": ["text"],
