@@ -7,6 +7,8 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+## [0.3.0a4] — 2026-12-24
+
 ### Fixed
 
 - **Sweeps probe the JSON-RPC endpoint the AgentCard advertises.** Every
