@@ -47,7 +47,7 @@ def make_tasks_cancel_sets_canceled_contract(transport: Transport, agent_url: st
             err = envelope["error"] or {}
             code = err.get("code")
             if code == METHOD_NOT_FOUND_CODE:
-                return f"skipped — agent does not implement {probe.method('cancel')} (-32601)"
+                return f"not checked — agent does not implement {probe.method('cancel')} (-32601)"
             if code == TASK_NOT_CANCELABLE_CODE:
                 return (
                     "agent returned TaskNotCancelableError — permitted when the "

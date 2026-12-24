@@ -19,13 +19,8 @@ Clause:  If ``AgentCard.capabilities.streaming`` is ``false`` or not
 
 from __future__ import annotations
 
-import json
-
-import httpx
-
 from a2a_testbed.contracts.base import Contract, ContractCategory
 from a2a_testbed.contracts.transport._task_helpers import (
-    check_endpoint,
     AgentProbe,
 )
 from a2a_testbed.transport import Transport
@@ -49,34 +44,24 @@ def make_streaming_capability_consistency_contract(
             # this contract checks doesn't apply (the streaming_*
             # contracts cover the positive case).
             return "skipped — agent advertises streaming=true"
-        # 2. Fire a streaming send — agent MUST refuse.
-        stream_request = {
-            "jsonrpc": "2.0",
-            "id": "contract-stream",
-            "method": probe.method("stream"),
-            "params": probe.send_params("probe"),
-        }
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.post(probe.rpc_url, json=stream_request, headers=probe.headers())
-        check_endpoint(probe.rpc_url, stream_request["method"], resp.status_code, resp.text)
-        try:
-            body = json.loads(resp.text)
-        except json.JSONDecodeError:
+        # 2. Fire a streaming send — agent MUST refuse. The refusal may come
+        # as a plain JSON-RPC error or as the first frame of an SSE stream
+        # (the a2a-sdk's 0.3 surface does the latter); both are envelopes.
+        method = probe.method("stream")
+        body = await probe.call("stream", probe.send_params("probe"), request_id="contract-stream")
+        if not body:
             raise AssertionError(
-                f"agent advertises streaming=false but {probe.method('stream')} "
-                f"returned non-JSON body (status {resp.status_code}); "
-                f"expected JSON-RPC error envelope per §9.5"
+                f"agent advertises streaming=false but {method} returned no JSON-RPC "
+                "envelope (neither a JSON body nor an SSE frame); expected an error per §9.5"
             )
         # If we get a successful result, the agent processed the call —
         # that's a hard violation (it claimed not to support streaming).
         if "result" in body and body.get("error") is None:
             raise AssertionError(
-                f"agent advertises streaming=false but {probe.method('stream')} "
-                "returned a result (HTTP "
-                f"{resp.status_code}); per §3.1.2 it MUST return "
-                "UnsupportedOperationError (-32004)"
+                f"agent advertises streaming=false but {method} returned a result; "
+                "per §3.1.2 it MUST return UnsupportedOperationError (-32004)"
             )
-        error = body.get("error") or {}
+        error = body.get("error") if isinstance(body.get("error"), dict) else {}
         code = error.get("code")
         if code == _EXPECTED_CODE:
             return None  # strict pass
@@ -85,7 +70,7 @@ def make_streaming_capability_consistency_contract(
         # returned string as the detail on a passing result so the
         # deviation surfaces in the report without failing the run.
         return (
-            f"capability honored — agent refused {probe.method('stream')} as required "
+            f"capability honored — agent refused {method} as required "
             f"(§3.1.2), but returned code {code} ({error.get('message') or '?'}); "
             f"spec mandates {_EXPECTED_CODE} (UnsupportedOperationError)"
         )

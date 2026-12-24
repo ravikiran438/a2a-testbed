@@ -37,7 +37,7 @@ def make_push_get_task_not_found_contract(transport: Transport, agent_url: str) 
             "push_get", push_get_params(probe.dialect, bogus_task, bogus_cfg)
         )
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_get')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_get')} (-32601)"
         if "result" in envelope and envelope.get("error") is None:
             raise AssertionError(
                 f"get returned a result for bogus taskId {bogus_task!r}; "

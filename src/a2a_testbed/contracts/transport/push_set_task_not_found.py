@@ -38,7 +38,7 @@ def make_push_set_task_not_found_contract(transport: Transport, agent_url: str) 
             push_set_params(probe.dialect, bogus, url="https://example.invalid/webhook"),
         )
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_set')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_set')} (-32601)"
         if "result" in envelope and envelope.get("error") is None:
             raise AssertionError(
                 f"set returned a result for bogus taskId {bogus!r}; spec "

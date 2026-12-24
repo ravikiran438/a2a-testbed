@@ -69,7 +69,7 @@ def make_push_fires_on_completion_contract(transport: Transport, agent_url: str)
             "push_set", push_set_params(probe.dialect, fresh_task["id"], url=webhook_url)
         )
         if error_code(set_env) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_set')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_set')} (-32601)"
         # Poll the receiver. The agent may push before or after the
         # task completes; allow a few seconds.
         deadline = 5.0  # seconds

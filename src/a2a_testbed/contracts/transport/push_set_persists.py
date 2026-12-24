@@ -42,7 +42,7 @@ def make_push_set_persists_contract(transport: Transport, agent_url: str) -> Con
             "push_set", push_set_params(probe.dialect, seed["id"], url=client_url)
         )
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_set')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_set')} (-32601)"
         result = envelope.get("result")
         assert isinstance(result, dict), (
             f"{probe.method('push_set')} MUST return a result object; got {type(result).__name__}"

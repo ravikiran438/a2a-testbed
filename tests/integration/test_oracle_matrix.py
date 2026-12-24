@@ -1,0 +1,117 @@
+"""Every contract against a matrix of a2a-sdk agents with a known answer.
+
+Each cell is a real a2a-sdk server: A2A 1.0, 0.3, or both on one endpoint
+("dual"), crossed with a Task agent (streaming and push notifications on)
+and a Message-only agent (no Tasks, neither capability). Each serves
+JSON-RPC at a non-default path its card advertises and answers 404
+everywhere else, so a client that ignores the card cannot pass by
+accident.
+
+The expected result of every contract is spelled out: everything passes
+except the skips listed per cell, each of which is a rule that does not
+apply to that agent. A new skip, a deviation or a failure here is a
+change in the tool's behavior and needs a deliberate update.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from a2a_testbed.conformance import run_sweep
+from tests.oracles.sdk_agents import build_sdk_agent, serve
+
+#: The "must refuse" side of a capability: does not apply when the agent
+#: advertises the capability.
+NEGATIVE_CAPABILITY = {
+    "transport.streaming_capability_consistency",
+    "transport.push_notifications_capability_consistency",
+    "transport.subscribe_capability_required",
+}
+
+#: Rules that need a Task, streaming or push notifications: do not apply
+#: to a Message-only agent that advertises neither capability.
+NEEDS_TASKS_STREAMING_OR_PUSH = {
+    "transport.task_id_uuid_format",
+    "transport.task_status_state_enum",
+    "transport.task_status_timestamp_present",
+    "transport.task_history_shape",
+    "transport.task_artifacts_shape",
+    "transport.task_context_id_echoed",
+    "transport.tasks_get_returns_task",
+    "transport.tasks_cancel_sets_canceled",
+    "transport.tasks_list_sorted_desc",
+    "transport.streaming_response_content_type",
+    "transport.streaming_jsonrpc_framing",
+    "transport.streaming_first_event_is_task",
+    "transport.streaming_event_kinds",
+    "transport.streaming_status_update_shape",
+    "transport.streaming_artifact_update_shape",
+    "transport.streaming_task_id_consistency",
+    "transport.streaming_terminal_state_closes",
+    "transport.subscribe_returns_stream",
+    "transport.subscribe_replays_state",
+    "transport.subscribe_not_found",
+    "transport.push_set_persists",
+    "transport.push_get_returns_config",
+    "transport.push_list_returns_all",
+    "transport.push_delete_removes",
+    "transport.push_set_task_not_found",
+    "transport.push_get_task_not_found",
+    "transport.push_fires_on_completion",
+}
+
+#: 1.0 rules with no 0.3 counterpart.
+ONLY_IN_1_0 = {
+    "transport.agent_card_protocol_version_format",
+    "transport.version_not_supported",
+    "transport.error_data_atype",
+}
+
+
+def expected_skips(version: str, kind: str) -> set[str]:
+    skips = set(NEGATIVE_CAPABILITY if kind == "task" else NEEDS_TASKS_STREAMING_OR_PUSH)
+    if version == "0.3":
+        skips |= ONLY_IN_1_0
+        skips.add("transport.tasks_list_sorted_desc")  # 0.3 has no ListTasks
+    return skips
+
+
+# Paths are varied on purpose; none is the /a2a/v1/ fallback.
+CELLS = [
+    ("1.0", "task", "/rpc"),
+    ("1.0", "message", "/"),
+    ("0.3", "task", "/a2a"),
+    ("0.3", "message", "/rpc"),
+    ("dual", "task", "/a2a"),
+    ("dual", "message", "/jsonrpc"),
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("version, kind, path", CELLS, ids=[" ".join(c) for c in CELLS])
+async def test_every_contract_has_the_expected_result(version, kind, path):
+    async with serve(lambda base: build_sdk_agent(base, version, rpc_path=path, kind=kind)) as url:
+        report = await run_sweep(url, push_receiver="local")
+
+    assert report.rpc_url.rstrip("/") == (url + path).rstrip("/")
+    assert "from the AgentCard" in report.rpc_endpoint
+    assert report.protocol_version == ("0.3" if version == "0.3" else "1.0")
+
+    skips = expected_skips(version, kind)
+    unexpected = {
+        row.id: (row.outcome, row.result.detail)
+        for row in report.rows
+        if row.outcome != ("skip" if row.id in skips else "pass")
+    }
+    assert not unexpected, unexpected
+    assert report.exit_code == 0
+
+
+@pytest.mark.asyncio
+async def test_the_matrix_agents_reject_every_other_path():
+    """The cells above prove nothing unless a wrong path really fails."""
+    async with serve(lambda base: build_sdk_agent(base, "1.0", rpc_path="/rpc")) as url:
+        report = await run_sweep(
+            url, rpc_url=url + "/a2a/v1/", only=("transport.jsonrpc_envelope",)
+        )
+    assert report.rows[0].outcome == "fail", report.rows[0].result.detail

@@ -31,7 +31,7 @@ def make_tasks_cancel_not_found_contract(transport: Transport, agent_url: str) -
         bogus_id = str(uuid.uuid4())
         envelope = await probe.call("cancel", {"id": bogus_id})
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('cancel')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('cancel')} (-32601)"
         if "result" in envelope and envelope.get("error") is None:
             raise AssertionError(
                 f"{probe.method('cancel')} returned a result for bogus id {bogus_id!r}; "

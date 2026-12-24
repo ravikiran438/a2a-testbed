@@ -36,7 +36,7 @@ def make_tasks_list_sorted_desc_contract(transport: Transport, agent_url: str) -
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
             if probe.is_legacy:
                 return "skipped — A2A 0.3 defines no task-list method (tasks/list → -32601)"
-            return f"skipped — agent does not implement {probe.method('list')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('list')} (-32601)"
         result = envelope.get("result")
         # 1.0 wraps the array as {tasks: [...]} (§3.1.4); pre-1.0
         # agents sometimes returned the array directly. Accept both.

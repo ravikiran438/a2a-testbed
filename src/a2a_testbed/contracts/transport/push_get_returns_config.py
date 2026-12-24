@@ -39,12 +39,12 @@ def make_push_get_returns_config_contract(transport: Transport, agent_url: str) 
             "push_set", push_set_params(probe.dialect, seed["id"], url=client_url)
         )
         if error_code(set_env) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_set')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_set')} (-32601)"
         cfg_id = (probe.push_config_of(set_env.get("result")) or {}).get("id")
         assert isinstance(cfg_id, str), "set did not return a config id"
         get_env = await probe.call("push_get", push_get_params(probe.dialect, seed["id"], cfg_id))
         if error_code(get_env) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_get')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_get')} (-32601)"
         result = get_env.get("result")
         assert isinstance(result, dict), "get MUST return a result object"
         cfg = probe.push_config_of(result)

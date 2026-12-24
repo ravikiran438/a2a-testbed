@@ -21,6 +21,15 @@ versions may include breaking changes).
   a JSON-RPC envelope used to pass the not-found and capability checks as
   deviations ("rejected ... with code None"); they now fail with `no
   JSON-RPC endpoint at ...`.
+- **A streaming refusal sent as an SSE frame is accepted.** An agent that
+  does not advertise streaming may refuse `SendStreamingMessage` with an
+  error in the first frame of an event stream (the a2a-sdk's 0.3 surface
+  does). `transport.streaming_capability_consistency` read that as a
+  non-JSON reply and failed the agent.
+- **Missing methods read as deviations, not skips.** Contracts that cannot
+  run because the agent answers -32601 for a method it should implement
+  now say `not checked — agent does not implement ...` instead of
+  `skipped — ...`, which contradicted the deviation they are scored as.
 - **httpx capped below 1.0.** Installing with pre-releases allowed (for
   example `uvx --prerelease allow a2a-testbed`) resolved httpx
   `1.0.dev`, which drops `httpx.TimeoutException`, and every command that
@@ -29,6 +38,13 @@ versions may include breaking changes).
 
 ### Changed
 
+- **Tested against a2a-sdk 1.4.1** (the lock moves from 1.2.2; the minimum
+  stays 1.2.2). A2A itself is unchanged: v1.0.1 is still the latest
+  release and the pinned spec.
+- **Oracle matrix.** The test suite sweeps a2a-sdk agents for A2A 1.0,
+  0.3 and dual-version, each as a Task agent (streaming and push on) and
+  a Message-only agent (neither), at non-default paths with 404 everywhere
+  else, and checks the expected result of every contract in each cell.
 - **Cloudflare example workers on wrangler 4** (math agent, task runner,
   push receiver), with `@cloudflare/workers-types` 5. They need Node.js
   22 or later. Rate limiters use wrangler's `[[ratelimits]]` binding

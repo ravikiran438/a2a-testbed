@@ -420,6 +420,10 @@ def test_missing_method_is_a_deviation_not_a_skip():
         "c", passed=True, detail="skipped — agent does not implement GetTask (-32601)"
     )
     assert missing.status is ContractStatus.WARN
+    current = ContractResult(
+        "c", passed=True, detail="not checked — agent does not implement GetTask (-32601)"
+    )
+    assert current.status is ContractStatus.WARN
     na = ContractResult("c", passed=True, detail="skipped — agent does not advertise streaming")
     assert na.status is ContractStatus.SKIP
 

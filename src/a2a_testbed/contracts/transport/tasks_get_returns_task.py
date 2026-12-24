@@ -33,7 +33,7 @@ def make_tasks_get_returns_task_contract(transport: Transport, agent_url: str) -
         seed_id = seed["id"]
         envelope = await probe.call("get", {"id": seed_id})
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('get')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('get')} (-32601)"
         result = probe.task_of(envelope.get("result"))
         assert looks_like_task(result), (
             f"{probe.method('get')} MUST return a Task object; got {type(result).__name__}"

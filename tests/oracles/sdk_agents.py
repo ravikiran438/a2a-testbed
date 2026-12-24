@@ -34,7 +34,7 @@ from collections.abc import AsyncIterator
 
 import httpx
 import uvicorn
-from a2a.helpers.proto_helpers import new_task_from_user_message
+from a2a.helpers.proto_helpers import new_task_from_user_message, new_text_message
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
@@ -90,71 +90,94 @@ class EchoOverTimeExecutor(AgentExecutor):
         await updater.cancel()
 
 
-def _card(base_url: str, protocol_version: str, rpc_path: str = RPC_PATH) -> AgentCard:
+class MessageReplyExecutor(AgentExecutor):
+    """Answers every message with a single Message and never creates a
+    Task, the shape of a stateless agent (a checksum or echo service)."""
+
+    async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
+        await event_queue.enqueue_event(
+            new_text_message(f"echo: {context.get_user_input()}", context_id=context.context_id)
+        )
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
+        raise NotImplementedError("a message-only agent has no tasks to cancel")
+
+
+#: Oracle kinds: ``task`` runs work as a Task with streaming and push
+#: notifications; ``message`` replies with a Message and advertises
+#: neither capability.
+KINDS = ("task", "message")
+
+
+def _card(
+    base_url: str,
+    protocol_versions: tuple[str, ...],
+    rpc_path: str = RPC_PATH,
+    kind: str = "task",
+) -> AgentCard:
+    with_task = kind == "task"
     return AgentCard(
-        name=f"SDK oracle ({protocol_version})",
+        name=f"SDK oracle ({'/'.join(protocol_versions)}, {kind})",
         description="a2a-sdk reference agent used to validate the conformance contracts",
         version="1.0.0",
         supported_interfaces=[
             AgentInterface(
                 url=base_url.rstrip("/") + rpc_path,
                 protocol_binding="JSONRPC",
-                protocol_version=protocol_version,
+                protocol_version=version,
             )
+            for version in protocol_versions
         ],
-        capabilities=AgentCapabilities(streaming=True, push_notifications=True),
+        capabilities=AgentCapabilities(streaming=with_task, push_notifications=with_task),
         default_input_modes=["text/plain"],
         default_output_modes=["text/plain"],
         skills=[
             AgentSkill(
-                id="echo_over_time",
-                name="Echo over time",
-                description="Echo the input over N artifact updates.",
+                id="echo_over_time" if with_task else "echo",
+                name="Echo over time" if with_task else "Echo",
+                description=(
+                    "Echo the input over N artifact updates."
+                    if with_task
+                    else "Echo the input in one message."
+                ),
                 tags=["echo"],
             )
         ],
     )
 
 
-def build_sdk_agent(base_url: str, protocol_version: str, *, rpc_path: str = RPC_PATH) -> Starlette:
+def build_sdk_agent(
+    base_url: str,
+    protocol_version: str,
+    *,
+    rpc_path: str = RPC_PATH,
+    kind: str = "task",
+) -> Starlette:
     """A Starlette app serving an a2a-sdk agent in the given protocol version.
 
-    ``"dual"`` is the SDK's own dual-version setup: a 1.0 card that also
-    lists a 0.3 interface (the SDK merges the 0.3 top-level fields into
-    the served card) with ``enable_v0_3_compat`` on the same endpoint.
+    ``protocol_version`` is ``"1.0"``, ``"0.3"`` or ``"dual"``: the SDK's
+    own dual-version setup, a 1.0 card that also lists a 0.3 interface
+    (the SDK merges the 0.3 top-level fields into the served card) with
+    ``enable_v0_3_compat`` on the same endpoint. JSON-RPC is served at
+    ``rpc_path`` only; every other path answers 404, so a client that
+    ignores the card's endpoint fails instead of passing by accident.
+    ``kind`` is one of :data:`KINDS`.
     """
-    if protocol_version == "dual":
-        card = _card(base_url, "1.0", rpc_path)
-        card.supported_interfaces.append(
-            AgentInterface(
-                url=base_url.rstrip("/") + rpc_path,
-                protocol_binding="JSONRPC",
-                protocol_version="0.3",
-            )
-        )
-        push_store = InMemoryPushNotificationConfigStore()
-        handler = DefaultRequestHandler(
-            agent_executor=EchoOverTimeExecutor(),
-            task_store=InMemoryTaskStore(),
-            agent_card=card,
-            push_config_store=push_store,
-            push_sender=BasePushNotificationSender(httpx.AsyncClient(timeout=5.0), push_store),
-        )
-        routes = create_jsonrpc_routes(handler, rpc_path, enable_v0_3_compat=True)
-        routes.extend(create_agent_card_routes(card, card_url=CARD_PATH))
-        return Starlette(routes=routes)
-    card = _card(base_url, protocol_version, rpc_path)
+    if kind not in KINDS:
+        raise ValueError(f"unknown oracle kind {kind!r}")
+    versions = ("1.0", "0.3") if protocol_version == "dual" else (protocol_version,)
+    card = _card(base_url, versions, rpc_path, kind)
     push_store = InMemoryPushNotificationConfigStore()
     handler = DefaultRequestHandler(
-        agent_executor=EchoOverTimeExecutor(),
+        agent_executor=EchoOverTimeExecutor() if kind == "task" else MessageReplyExecutor(),
         task_store=InMemoryTaskStore(),
         agent_card=card,
         push_config_store=push_store,
         push_sender=BasePushNotificationSender(httpx.AsyncClient(timeout=5.0), push_store),
     )
-    legacy = protocol_version.startswith("0.")
-    routes = create_jsonrpc_routes(handler, rpc_path, enable_v0_3_compat=legacy)
-    if legacy:
+    legacy_only = protocol_version.startswith("0.")
+    routes = create_jsonrpc_routes(handler, rpc_path, enable_v0_3_compat=protocol_version != "1.0")
+    if legacy_only:
         card_json = card_to_v03_json(card)
 
         async def legacy_card(_request: Request) -> JSONResponse:

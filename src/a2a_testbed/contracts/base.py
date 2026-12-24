@@ -152,10 +152,12 @@ class Info(str):
     """
 
 
-# "skipped — agent does not implement <method> (-32601)": the rule could
-# not run because a method the agent advertises (or A2A 1.0 requires) is
-# missing. That is a gap in the agent, so it stays a deviation (``warn``,
-# a failure under ``--strict``) rather than a "does not apply" skip.
+# "not checked — agent does not implement <method> (-32601)": the rule
+# could not run because a method the agent advertises (or A2A 1.0
+# requires) is missing. That is a gap in the agent, so it is a deviation
+# (``warn``, a failure under ``--strict``) rather than a "does not apply"
+# skip. Details from older versions said "skipped — ..."; the pattern
+# keeps those from being read as skips.
 _MISSING_METHOD = re.compile(r"does not implement .*\(-32601\)")
 
 

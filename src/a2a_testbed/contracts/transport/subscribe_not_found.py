@@ -34,7 +34,7 @@ def make_subscribe_not_found_contract(transport: Transport, agent_url: str) -> C
         bogus_id = str(uuid.uuid4())
         envelope = await probe.call("subscribe", {"id": bogus_id})
         if error_code(envelope) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('subscribe')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('subscribe')} (-32601)"
         if not envelope:
             raise AssertionError(
                 f"{probe.method('subscribe')} for bogus id {bogus_id!r} did not "

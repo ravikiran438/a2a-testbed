@@ -41,13 +41,13 @@ def make_push_list_returns_all_contract(transport: Transport, agent_url: str) ->
                 "push_set", push_set_params(probe.dialect, seed["id"], url=url)
             )
             if error_code(set_env) == METHOD_NOT_FOUND_CODE:
-                return f"skipped — agent does not implement {probe.method('push_set')} (-32601)"
+                return f"not checked — agent does not implement {probe.method('push_set')} (-32601)"
             cfg_id = (probe.push_config_of(set_env.get("result")) or {}).get("id")
             assert isinstance(cfg_id, str), "set did not return a config id"
             ids.append(cfg_id)
         list_env = await probe.call("push_list", push_list_params(probe.dialect, seed["id"]))
         if error_code(list_env) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_list')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_list')} (-32601)"
         configs = probe.push_config_list_of(list_env.get("result"))
         assert isinstance(configs, list), (
             f"{probe.method('push_list')} MUST return the configs array "

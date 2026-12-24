@@ -42,14 +42,14 @@ def make_push_delete_removes_contract(transport: Transport, agent_url: str) -> C
         url = "https://example.invalid/webhook/" + uuid.uuid4().hex[:8]
         set_env = await probe.call("push_set", push_set_params(probe.dialect, seed["id"], url=url))
         if error_code(set_env) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_set')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_set')} (-32601)"
         cfg_id = (probe.push_config_of(set_env.get("result")) or {}).get("id")
         assert isinstance(cfg_id, str), "set did not return a config id"
         del_env = await probe.call(
             "push_delete", push_delete_params(probe.dialect, seed["id"], cfg_id)
         )
         if error_code(del_env) == METHOD_NOT_FOUND_CODE:
-            return f"skipped — agent does not implement {probe.method('push_delete')} (-32601)"
+            return f"not checked — agent does not implement {probe.method('push_delete')} (-32601)"
         assert "error" not in del_env, (
             f"{probe.method('push_delete')} failed: {del_env.get('error')}"
         )
