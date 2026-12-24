@@ -40,6 +40,13 @@ inputs:
       loopback, so use hosted (or your own receiver URL) for it.
     required: false
     default: auto
+  rpc-url:
+    description: >-
+      JSON-RPC endpoint to probe. Default: the JSONRPC interface URL in the
+      agent's card, or its path on the swept host when the card names another
+      host (e.g. a preview whose card still points at production).
+    required: false
+    default: ""
   timeout:
     description: Seconds one contract may take before it counts as an error.
     required: false
@@ -111,6 +118,7 @@ runs:
         INPUT_STRICT: ${{ inputs.strict }}
         INPUT_PROTOCOL_VERSION: ${{ inputs.protocol-version }}
         INPUT_PUSH_RECEIVER: ${{ inputs.push-receiver }}
+        INPUT_RPC_URL: ${{ inputs.rpc-url }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}
         INPUT_RETRIES: ${{ inputs.retries }}
         INPUT_FAIL_ON_ERRORS: ${{ inputs.fail-on-errors }}

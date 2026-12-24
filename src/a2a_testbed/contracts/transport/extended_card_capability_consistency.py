@@ -22,6 +22,7 @@ import httpx
 
 from a2a_testbed.contracts.base import Contract, ContractCategory
 from a2a_testbed.contracts.transport._task_helpers import (
+    check_endpoint,
     AgentProbe,
 )
 from a2a_testbed.transport import Transport
@@ -47,6 +48,7 @@ def make_extended_card_capability_consistency_contract(
         }
         async with httpx.AsyncClient(timeout=5.0) as client:
             resp = await client.post(probe.rpc_url, json=req, headers=probe.headers())
+        check_endpoint(probe.rpc_url, req["method"], resp.status_code, resp.text)
         try:
             body = json.loads(resp.text)
         except json.JSONDecodeError:

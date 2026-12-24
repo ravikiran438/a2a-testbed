@@ -64,7 +64,7 @@ class AgentProbe:
 
     @property
     def rpc_url(self) -> str:
-        return self.agent_url.rstrip("/") + self.transport.rpc_endpoint_path()
+        return self.transport.rpc_url(self.agent_url)
 
     @property
     def is_legacy(self) -> bool:
@@ -173,6 +173,31 @@ class AgentProbe:
         return task if looks_like_task(task) else None
 
 
+class EndpointMissing(AssertionError):
+    """The JSON-RPC URL answered 404/405 without a JSON-RPC envelope.
+
+    Every contract that reaches this fails: a missing endpoint is not a
+    refusal of the operation being probed, and must not read as one.
+    """
+
+
+def check_endpoint(rpc_url: str, method: str, status: int, body: str) -> None:
+    if status not in (404, 405):
+        return
+    try:
+        parsed = json.loads(body)
+    except json.JSONDecodeError:
+        parsed = None
+    if isinstance(parsed, dict) and (
+        parsed.get("jsonrpc") == "2.0"
+        or (isinstance(parsed.get("error"), dict) and isinstance(parsed["error"].get("code"), int))
+    ):
+        return  # a JSON-RPC envelope, even on a 404: let the contract judge it
+    raise EndpointMissing(
+        f"no JSON-RPC endpoint at {rpc_url}: {method} got HTTP {status} without a JSON-RPC envelope"
+    )
+
+
 def _build_send_request(
     *,
     text: str = "task-probe",
@@ -246,7 +271,7 @@ async def call_method(
     errors as an error frame rather than a plain JSON body), the first
     frame is returned as the envelope.
     """
-    rpc_url = agent_url.rstrip("/") + transport.rpc_endpoint_path()
+    rpc_url = transport.rpc_url(agent_url)
     req = {
         "jsonrpc": "2.0",
         "id": request_id or ("call-" + uuid.uuid4().hex[:8]),
@@ -272,6 +297,7 @@ async def call_method(
                 frame = _parse_sse_block(buffer.replace("\r", "\n"))
                 return frame or {}
             text = (await resp.aread()).decode("utf-8", "replace")
+            check_endpoint(rpc_url, method, resp.status_code, text)
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError:
@@ -406,7 +432,7 @@ async def stream_sse_events(
     (e.g. an error envelope or wrong content-type) — callers handle
     that via the assertion contracts.
     """
-    rpc_url = agent_url.rstrip("/") + transport.rpc_endpoint_path()
+    rpc_url = transport.rpc_url(agent_url)
     req = {
         "jsonrpc": "2.0",
         "id": request_id or ("sse-" + uuid.uuid4().hex[:8]),
@@ -429,6 +455,7 @@ async def stream_sse_events(
             if "text/event-stream" not in ctype:
                 # Not SSE — surface the JSON-RPC error if there is one.
                 body = (await resp.aread()).decode("utf-8", "replace")
+                check_endpoint(rpc_url, method, resp.status_code, body)
                 raise SseFormatError(f"expected text/event-stream, got {ctype!r}", body=body)
             buffer = ""
             try:

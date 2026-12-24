@@ -79,6 +79,7 @@ if [ -n "$url" ]; then
   echo "::group::a2a-testbed conformance $url"
   cat_args=()
   [ -n "$category" ] && cat_args=(--sarif-category "$category/sweep")
+  [ -n "${INPUT_RPC_URL:-}" ] && cat_args+=(--rpc-url "$INPUT_RPC_URL")
   "${tool[@]}" conformance "$url" ${common[@]+"${common[@]}"} ${cat_args[@]+"${cat_args[@]}"} \
     --push-receiver "${INPUT_PUSH_RECEIVER:-auto}" \
     --timeout "${INPUT_TIMEOUT:-45}" --retries "${INPUT_RETRIES:-1}" \

@@ -20,7 +20,7 @@ from __future__ import annotations
 import httpx
 
 from a2a_testbed.contracts.base import Contract, ContractCategory
-from a2a_testbed.contracts.transport._task_helpers import AgentProbe, error_code
+from a2a_testbed.contracts.transport._task_helpers import AgentProbe, check_endpoint, error_code
 from a2a_testbed.transport import Transport
 from a2a_testbed.transport.dialect import VERSION_HEADER
 
@@ -42,6 +42,7 @@ def make_version_not_supported_contract(transport: Transport, agent_url: str) ->
         headers = {**probe.headers(), VERSION_HEADER: _UNSUPPORTED_VERSION}
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(probe.rpc_url, json=req, headers=headers)
+        check_endpoint(probe.rpc_url, req["method"], resp.status_code, resp.text)
         try:
             body = resp.json()
         except ValueError as exc:

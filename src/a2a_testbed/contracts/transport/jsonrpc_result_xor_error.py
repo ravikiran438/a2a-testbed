@@ -31,7 +31,7 @@ def make_jsonrpc_result_xor_error_contract(transport: Transport, agent_url: str)
         )
         probe = await AgentProbe.create(transport, agent_url)
         payload = transport.encode_request(wire, protocol_version=probe.dialect.value)
-        url = agent_url.rstrip("/") + transport.rpc_endpoint_path()
+        url = transport.rpc_url(agent_url)
         async with httpx.AsyncClient(timeout=5.0) as client:
             resp = await client.post(url, json=payload, headers=probe.headers())
         body = json.loads(resp.text)

@@ -90,14 +90,14 @@ class EchoOverTimeExecutor(AgentExecutor):
         await updater.cancel()
 
 
-def _card(base_url: str, protocol_version: str) -> AgentCard:
+def _card(base_url: str, protocol_version: str, rpc_path: str = RPC_PATH) -> AgentCard:
     return AgentCard(
         name=f"SDK oracle ({protocol_version})",
         description="a2a-sdk reference agent used to validate the conformance contracts",
         version="1.0.0",
         supported_interfaces=[
             AgentInterface(
-                url=base_url.rstrip("/") + RPC_PATH,
+                url=base_url.rstrip("/") + rpc_path,
                 protocol_binding="JSONRPC",
                 protocol_version=protocol_version,
             )
@@ -116,7 +116,7 @@ def _card(base_url: str, protocol_version: str) -> AgentCard:
     )
 
 
-def build_sdk_agent(base_url: str, protocol_version: str) -> Starlette:
+def build_sdk_agent(base_url: str, protocol_version: str, *, rpc_path: str = RPC_PATH) -> Starlette:
     """A Starlette app serving an a2a-sdk agent in the given protocol version.
 
     ``"dual"`` is the SDK's own dual-version setup: a 1.0 card that also
@@ -124,10 +124,10 @@ def build_sdk_agent(base_url: str, protocol_version: str) -> Starlette:
     the served card) with ``enable_v0_3_compat`` on the same endpoint.
     """
     if protocol_version == "dual":
-        card = _card(base_url, "1.0")
+        card = _card(base_url, "1.0", rpc_path)
         card.supported_interfaces.append(
             AgentInterface(
-                url=base_url.rstrip("/") + RPC_PATH,
+                url=base_url.rstrip("/") + rpc_path,
                 protocol_binding="JSONRPC",
                 protocol_version="0.3",
             )
@@ -140,10 +140,10 @@ def build_sdk_agent(base_url: str, protocol_version: str) -> Starlette:
             push_config_store=push_store,
             push_sender=BasePushNotificationSender(httpx.AsyncClient(timeout=5.0), push_store),
         )
-        routes = create_jsonrpc_routes(handler, RPC_PATH, enable_v0_3_compat=True)
+        routes = create_jsonrpc_routes(handler, rpc_path, enable_v0_3_compat=True)
         routes.extend(create_agent_card_routes(card, card_url=CARD_PATH))
         return Starlette(routes=routes)
-    card = _card(base_url, protocol_version)
+    card = _card(base_url, protocol_version, rpc_path)
     push_store = InMemoryPushNotificationConfigStore()
     handler = DefaultRequestHandler(
         agent_executor=EchoOverTimeExecutor(),
@@ -153,7 +153,7 @@ def build_sdk_agent(base_url: str, protocol_version: str) -> Starlette:
         push_sender=BasePushNotificationSender(httpx.AsyncClient(timeout=5.0), push_store),
     )
     legacy = protocol_version.startswith("0.")
-    routes = create_jsonrpc_routes(handler, RPC_PATH, enable_v0_3_compat=legacy)
+    routes = create_jsonrpc_routes(handler, rpc_path, enable_v0_3_compat=legacy)
     if legacy:
         card_json = card_to_v03_json(card)
 

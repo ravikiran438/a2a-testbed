@@ -1139,6 +1139,14 @@ def conformance_cmd(
             "a URL serving POST /webhook/<token> and GET /received/<token>."
         ),
     ),
+    rpc_url: str | None = typer.Option(
+        None,
+        "--rpc-url",
+        help=(
+            "JSON-RPC endpoint to probe. Default: the JSONRPC interface URL in the "
+            "AgentCard (its path on the swept host when the card names another host)."
+        ),
+    ),
     only: list[str] | None = typer.Option(
         None,
         "--only",
@@ -1197,6 +1205,7 @@ def conformance_cmd(
             retries=max(0, retries),
             push_receiver=push_receiver,
             only=only or None,
+            rpc_url=rpc_url,
         )
 
     if not quiet:
@@ -1222,6 +1231,7 @@ def conformance_cmd(
             + (", no A2A-Version header" if legacy else ", A2A-Version: 1.0")
             + f"; push receiver: {report.push_receiver}"
         )
+        console.print(f"RPC endpoint: {report.rpc_endpoint}")
     _emit(
         report,
         fmt=fmt,

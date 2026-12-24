@@ -9,6 +9,18 @@ versions may include breaking changes).
 
 ### Fixed
 
+- **Sweeps probe the JSON-RPC endpoint the AgentCard advertises.** Every
+  call went to `<url>/a2a/v1/` whatever the card said, so an agent serving
+  JSON-RPC elsewhere (`/a2a`, `/rpc`) failed most transport checks against
+  an endpoint it never claimed. The URL now comes from the card's
+  `JSONRPC` interface (on the swept host when the card names another
+  one), falls back to `/a2a/v1/` when the card lists none, and can be set
+  with `--rpc-url` (Action input `rpc-url`). The header and `results.json`
+  (`rpc_url`) show which endpoint was used.
+- **A missing endpoint is a failure, not a refusal.** A 404 or 405 without
+  a JSON-RPC envelope used to pass the not-found and capability checks as
+  deviations ("rejected ... with code None"); they now fail with `no
+  JSON-RPC endpoint at ...`.
 - **httpx capped below 1.0.** Installing with pre-releases allowed (for
   example `uvx --prerelease allow a2a-testbed`) resolved httpx
   `1.0.dev`, which drops `httpx.TimeoutException`, and every command that

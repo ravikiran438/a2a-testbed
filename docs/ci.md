@@ -80,6 +80,7 @@ fired".
 | `strict` | `false` | Soft-pass deviations (right behavior, wrong error code) fail too. |
 | `protocol-version` | card's | Probe as `1.0` or `0.3`. |
 | `push-receiver` | `auto` | `auto`, `local`, `hosted`, `off`, or a receiver URL. |
+| `rpc-url` | from the card | JSON-RPC endpoint to probe. See [Which endpoint is probed](#which-endpoint-is-probed). |
 | `timeout` | `45` | Seconds per contract before it counts as an error. |
 | `retries` | `1` | Re-runs for a contract whose agent did not answer. |
 | `fail-on-errors` | `true` | Fail on exit 3 (agent did not answer some checks). `false` tolerates a flaky preview. |
@@ -150,6 +151,7 @@ uvx a2a-testbed conformance "$AGENT_URL" -o results.xml -o results.json
 | `--only CONTRACT_ID` (repeatable) | Run a subset of the live sweep. |
 | `--timeout`, `--retries` | Per-contract time limit and retries for unanswered checks. |
 | `--push-receiver` | As the Action input above. |
+| `--rpc-url URL` | As the `rpc-url` input above. |
 | `--sarif-location`, `--sarif-category` | Repository file findings attach to; code-scanning category. |
 | `--no-step-summary` | Do not append to `$GITHUB_STEP_SUMMARY`. |
 
@@ -165,6 +167,28 @@ a2a-conformance:
     reports:
       junit: results.xml
 ```
+
+## Which endpoint is probed
+
+JSON-RPC calls go where the agent's card says it listens: the `url` of
+its `JSONRPC` entry in `supportedInterfaces` (the top-level `url` of a
+0.3 card), preferring the entry for the protocol version being probed.
+The table header prints the choice, e.g.
+`RPC endpoint: https://agent.example/a2a (from the AgentCard)`, and
+`results.json` records it as `rpc_url`.
+
+- **The card names another host** (a preview whose card still points at
+  production, or a local run of a card written for its public host): the
+  card's path is probed on the host you asked to sweep, and the header
+  shows the URL the card advertises. Pass `--rpc-url` to probe that
+  instead.
+- **No `JSONRPC` interface** in the card: `<url>/a2a/v1/`, the a2a-sdk
+  default.
+- **`--rpc-url`** always wins.
+
+A URL that answers 404 or 405 without a JSON-RPC envelope fails every
+check that calls it with `no JSON-RPC endpoint at ...`, rather than
+counting as the agent refusing an operation.
 
 ## Push receivers
 

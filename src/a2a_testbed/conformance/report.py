@@ -96,6 +96,9 @@ class SweepReport:
     kind: str = "sweep"  # "sweep" (live agent) or "lint" (card file)
     protocol_version: Optional[str] = None
     push_receiver: Optional[str] = None
+    #: JSON-RPC endpoint a live sweep used, with how it was chosen.
+    rpc_endpoint: Optional[str] = None
+    rpc_url: Optional[str] = None
     strict: bool = False
 
     @property
@@ -159,6 +162,7 @@ def to_json(report: SweepReport) -> str:
         "target": report.target,
         "protocol_version": report.protocol_version,
         "push_receiver": report.push_receiver,
+        "rpc_url": report.rpc_url,
         "spec": {
             "name": meta.name,
             "version": meta.version,

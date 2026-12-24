@@ -54,7 +54,7 @@ def make_iso8601_timestamps_contract(transport: Transport, agent_url: str) -> Co
     async def verify() -> None:
         # Drive a vanilla send; whatever the agent emits (Message or
         # Task) gets walked for timestamp-looking strings.
-        rpc_url = agent_url.rstrip("/") + transport.rpc_endpoint_path()
+        rpc_url = transport.rpc_url(agent_url)
         wire = WireMessage(
             sender_id="contract-prober",
             receiver_id="agent",

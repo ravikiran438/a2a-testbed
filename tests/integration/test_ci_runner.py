@@ -453,3 +453,63 @@ async def test_sarif_category_and_stable_fingerprints():
     assert run["automationDetails"]["id"] == "agents/math/"
     # Keyed on contract + file, not the (per-PR) agent URL.
     assert run["results"][0]["partialFingerprints"]["contract"] == f"{DRIFT}@agent-card.json"
+
+
+# -- JSON-RPC endpoint from the AgentCard ---------------------------------
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("version", ["1.0", "0.3"])
+async def test_agent_on_a_non_default_path_is_swept_where_the_card_says(version):
+    async with serve(lambda base: build_sdk_agent(base, version, rpc_path="/rpc")) as url:
+        report = await run_sweep(url)
+    assert report.rpc_url == url + "/rpc"
+    assert "from the AgentCard" in report.rpc_endpoint
+    assert report.exit_code == 0, [(r.id, r.result.detail) for r in report.blocking + report.errors]
+
+
+@pytest.mark.asyncio
+async def test_card_naming_another_host_is_swept_on_the_requested_host():
+    app = lambda base: build_sdk_agent("https://prod.example", "1.0", rpc_path="/rpc")  # noqa: E731
+    async with serve(app) as url:
+        report = await run_sweep(url, only=("transport.jsonrpc_envelope",))
+    assert report.rpc_url == url + "/rpc"
+    assert "https://prod.example/rpc" in report.rpc_endpoint
+    assert report.exit_code == 0, [(r.id, r.result.detail) for r in report.blocking]
+
+
+@pytest.mark.asyncio
+async def test_missing_endpoint_fails_instead_of_reading_as_a_refusal():
+    """A 404 at the RPC URL used to pass the not-found and capability
+    contracts as soft deviations ("rejected ... with code None")."""
+    ids = (
+        "transport.tasks_get_not_found",
+        "transport.tasks_cancel_not_found",
+        "transport.version_not_supported",
+        "transport.extended_card_capability_consistency",
+    )
+
+    def make_agent(base):
+        agent = build_sdk_agent(base, "1.0")
+        # A framework's JSON 404, which is not a JSON-RPC error envelope.
+        agent.router.routes.append(
+            Route(
+                "/json404", lambda _r: JSONResponse({"error": "Not Found"}, 404), methods=["POST"]
+            )
+        )
+        return agent
+
+    for path in ("/nowhere", "/json404"):
+        async with serve(make_agent) as url:
+            report = await run_sweep(url, rpc_url=url + path, only=ids)
+        assert report.rpc_endpoint.endswith("(--rpc-url)")
+        for row in report.rows:
+            assert row.outcome == "fail", (path, row.id, row.result.detail)
+            assert "rejected" not in row.result.detail, (path, row.id, row.result.detail)
+            assert "no JSON-RPC endpoint" in row.result.detail, (path, row.id)
+
+
+@pytest.mark.asyncio
+async def test_relative_rpc_url_is_a_usage_error():
+    with pytest.raises(ValueError, match="absolute"):
+        await run_sweep("http://127.0.0.1:1", rpc_url="/rpc")

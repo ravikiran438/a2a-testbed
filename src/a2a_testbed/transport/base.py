@@ -90,6 +90,15 @@ class Transport(abc.ABC):
     def rpc_endpoint_path(self) -> str:
         """Relative path the agent listens on for messages, e.g. /a2a/v1/."""
 
+    #: Absolute JSON-RPC URL to use instead of ``agent_url`` +
+    #: :meth:`rpc_endpoint_path` (set by a live sweep from the agent's
+    #: AgentCard; see :mod:`a2a_testbed.transport.endpoint`).
+    rpc_url_override: Optional[str] = None
+
+    def rpc_url(self, agent_url: str) -> str:
+        """Where to POST JSON-RPC calls for the agent at ``agent_url``."""
+        return self.rpc_url_override or agent_url.rstrip("/") + self.rpc_endpoint_path()
+
     @abc.abstractmethod
     def encode_request(
         self, message: WireMessage, *, protocol_version: Optional[str] = None

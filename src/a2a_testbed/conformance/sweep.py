@@ -27,6 +27,8 @@ from a2a_testbed.contracts.base import DEFAULT_CONTRACT_TIMEOUT_S
 from a2a_testbed.contracts.push_receiver import push_receiver_for, resolve_push_receiver
 from a2a_testbed.contracts.runner import run_transport_contracts, transport_contracts
 from a2a_testbed.transport import A2ATransport
+from a2a_testbed.transport import dialect as d
+from a2a_testbed.transport.endpoint import resolve_rpc_endpoint
 
 # Contracts that read only the AgentCard — no RPC. ``lint-card`` runs
 # these against a card file; well_known_card is left out because it is
@@ -92,14 +94,20 @@ async def run_sweep(
     retries: int = 1,
     push_receiver: str = "auto",
     only: Optional[Iterable[str]] = None,
+    rpc_url: Optional[str] = None,
 ) -> SweepReport:
     """Sweep a live agent. Raises ``AgentUnreachable`` / ``ValueError``.
+
+    JSON-RPC calls go to the endpoint the AgentCard advertises (see
+    :mod:`a2a_testbed.transport.endpoint`); ``rpc_url`` overrides it.
 
     ``only`` restricts the sweep to those contract ids; unknown ids are a
     ``ValueError`` so a typo cannot turn into an empty, passing run.
     """
     transport = A2ATransport(protocol_version=protocol_version)
     resolved = resolve_push_receiver(push_receiver, agent_url)
+    if rpc_url:  # validate before touching the network
+        resolve_rpc_endpoint(agent_url, {}, d.CURRENT, "", override=rpc_url)
     descriptions = _descriptions(transport, agent_url)
     if only is not None:
         only = list(only)
@@ -111,6 +119,10 @@ async def run_sweep(
     from a2a_testbed.contracts.transport._task_helpers import AgentProbe
 
     probe = await AgentProbe.create(transport, agent_url)
+    endpoint = resolve_rpc_endpoint(
+        agent_url, probe.card, probe.dialect, transport.rpc_endpoint_path(), override=rpc_url
+    )
+    transport.rpc_url_override = endpoint.url
     async with push_receiver_for(resolved) as receiver_label:
         results = await run_transport_contracts(
             transport, agent_url, timeout=timeout, retries=retries, only=only
@@ -123,6 +135,8 @@ async def run_sweep(
         kind="sweep",
         protocol_version=probe.dialect.value,
         push_receiver=receiver_label,
+        rpc_endpoint=endpoint.describe(),
+        rpc_url=endpoint.url,
         strict=strict,
     )
 
