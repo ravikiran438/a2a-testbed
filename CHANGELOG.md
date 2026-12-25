@@ -23,7 +23,8 @@ versions may include breaking changes).
 ### Changed
 
 - **GitHub Action and workflows off the deprecated Node 20 runtime.** The
-  Action's `setup-uv` step moves to `astral-sh/setup-uv@v10`, and the
+  Action's `setup-uv` step moves to `astral-sh/setup-uv` v10.4.2, pinned by
+  commit (setup-uv no longer publishes moving major tags), and the
   workflows to the current majors of `actions/checkout` (v7),
   `setup-python` (v7), `setup-node` (v7), `setup-go` (v7) and
   `upload-artifact` (v7), all on GitHub's Node 24 action runtime. CI
