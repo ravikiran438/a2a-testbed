@@ -59,6 +59,20 @@ test-polyglot:
     @echo "→ Polyglot subprocess tests..."
     pytest -q tests/polyglot/
 
+# Probe the real Microsoft.Agents.AI.A2A client in a container (Docker by
+# default; CONTAINER_ENGINE=podman for Podman). Results land in out/ (Docker)
+# or ~/a2a-probe-out (Podman, whose macOS VM shares only the home folder).
+# Pass "*-*" to float to the newest releases: just probe-microsoft-a2a "*-*" "*-*"
+probe-microsoft-a2a maf="1.29.0-rc1" a2a="1.0.0-preview4":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    engine="${CONTAINER_ENGINE:-docker}"
+    if [ "$engine" = podman ]; then out="$HOME/a2a-probe-out"; else out="$PWD/probes/microsoft-a2a-client/out"; fi
+    "$engine" build -t a2a-testbed/microsoft-a2a-probe --build-arg MAF_VERSION="{{maf}}" --build-arg A2A_VERSION="{{a2a}}" probes/microsoft-a2a-client
+    mkdir -p "$out"
+    "$engine" run --rm -v "$out:/out" a2a-testbed/microsoft-a2a-probe
+    echo "results: $out/results.md"
+
 
 # =============================================================================
 # Build

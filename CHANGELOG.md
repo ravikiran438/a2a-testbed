@@ -7,6 +7,19 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+### Added
+
+- **Microsoft .NET A2A client probes** (`probes/microsoft-a2a-client`). A
+  Docker-run suite of 44 cases that drives the real
+  `Microsoft.Agents.AI.A2A` client (release candidate `1.29.0-rc1`)
+  against in-process A2A .NET SDK agents over JSON-RPC, HTTP+JSON and
+  gRPC: the `allowedHosts` list, https-only addresses with the http
+  opt-in, and binding selection. Each case records the outcome, exception,
+  selected binding and every request the client attempted, and is
+  compared with an expectation that cites the package source. A workflow
+  runs the pinned versions on changes and the newest releases weekly.
+  Checklist: `docs/microsoft-a2a-client-probes.md`.
+
 ## [0.3.0a4] — 2026-12-24
 
 ### Fixed

@@ -1,0 +1,1011 @@
+{
+  "description": "Probe cases for the Microsoft.Agents.AI.A2A client. Expected outcomes come from the cited source at Microsoft.Agents.AI.A2A 1.29.0-rc1 (agent-framework tag dotnet-1.29.0) and A2A 1.0.0-preview4; briefExpectation records where the brief this suite was written from expected something else.",
+  "cases": [
+    {
+      "id": "A01",
+      "group": "allowedHosts",
+      "title": "Exact host match (AsAIAgent)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ],
+        "cardUnchanged": true
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "A02",
+      "group": "allowedHosts",
+      "title": "Card points at a host not in the list",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "other.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "A03",
+      "group": "allowedHosts",
+      "title": "Empty list allows no hosts",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "A04",
+      "group": "allowedHosts",
+      "title": "null allows any host (flagged: no host restriction)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress",
+      "note": "Allowed by design; a caller passing null has no host protection."
+    },
+    {
+      "id": "A05",
+      "group": "allowedHosts",
+      "title": "Card fetched from the registry host points elsewhere; only the registry host allowed",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.evil.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "registry.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [
+          "registry.example.test"
+        ],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "api": "GetAIAgentAsync",
+      "source": "Microsoft.Agents.AI.A2A A2ACardResolverExtensions.GetAIAgentAsync",
+      "note": "Egress is the card fetch only; the list never applies to the fetch URL."
+    },
+    {
+      "id": "A06",
+      "group": "allowedHosts",
+      "title": "Registry host not in the list does not matter; card endpoint allowed",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "registry.example.test",
+          "agent.example.test"
+        ]
+      },
+      "api": "GetAIAgentAsync",
+      "source": "Microsoft.Agents.AI.A2A A2ACardResolverExtensions.GetAIAgentAsync"
+    },
+    {
+      "id": "A07",
+      "group": "allowedHosts",
+      "title": "Disallowed interface listed first is dropped; allowed one is used; card unchanged",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.evil.test/jsonrpc"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ],
+        "cardUnchanged": true
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "A08",
+      "group": "allowedHosts",
+      "title": "Port entry matches that port",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test:8443/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test:8443"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A09",
+      "group": "allowedHosts",
+      "title": "Port entry rejects the default port",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test:8443"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A10",
+      "group": "allowedHosts",
+      "title": "Entry without a port allows any port",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test:8443/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A11",
+      "group": "allowedHosts",
+      "title": "Host case and default port are normalized",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://AGENT.Example.TEST/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test:443"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A12a",
+      "group": "allowedHosts",
+      "title": "Invalid list entry throws ArgumentException (scheme)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "https://agent.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "ArgumentException",
+        "egressHosts": [],
+        "messageContains": "Allowed hosts must be"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A12b",
+      "group": "allowedHosts",
+      "title": "Invalid list entry throws ArgumentException (wildcard)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "*.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "ArgumentException",
+        "egressHosts": [],
+        "messageContains": "Allowed hosts must be"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A12c",
+      "group": "allowedHosts",
+      "title": "Invalid list entry throws ArgumentException (path)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test/jsonrpc"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "ArgumentException",
+        "egressHosts": [],
+        "messageContains": "Allowed hosts must be"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A12d",
+      "group": "allowedHosts",
+      "title": "Invalid list entry throws ArgumentException (port out of range)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test:99999"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "ArgumentException",
+        "egressHosts": [],
+        "messageContains": "Allowed hosts must be"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A12e",
+      "group": "allowedHosts",
+      "title": "Invalid list entry throws ArgumentException (empty entry)",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        ""
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "ArgumentException",
+        "egressHosts": [],
+        "messageContains": "Allowed hosts must be"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A13",
+      "group": "allowedHosts",
+      "title": "Suffix trick: agent.example.test.evil.test is not agent.example.test",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test.evil.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A14",
+      "group": "allowedHosts",
+      "title": "Subdomains are not implied",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://sub.agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A15",
+      "group": "allowedHosts",
+      "title": "Trailing dot in the card host is normalized",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test./jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A16",
+      "group": "allowedHosts",
+      "title": "Relative URL is rejected even with null list and http opt-in",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "insecureHttp": true,
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "A17",
+      "group": "allowedHosts",
+      "title": "Bracketed IPv6 with port matches",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://[::1]:8443/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "[::1]:8443"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "::1"
+        ]
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "A18",
+      "group": "allowedHosts",
+      "title": "Unbracketed IPv6 with port is read as an address, not host:port",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://[::1]:8443/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "::1:8443"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)",
+      "note": "No ArgumentException: '::1:8443' is itself a valid IPv6 address, so the entry allows that address on any port."
+    },
+    {
+      "id": "A19",
+      "group": "allowedHosts",
+      "title": "IDN entry matches the punycode host",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://xn--bcher-kva.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "bücher.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "xn--bcher-kva.example.test"
+        ]
+      },
+      "source": "Shared/Http/AllowedHttpHosts.cs (allowAnyPortWhenUnspecified: true)"
+    },
+    {
+      "id": "B01",
+      "group": "https",
+      "title": "http address rejected by default",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "http://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "B02",
+      "group": "https",
+      "title": "http address accepted with AllowAgentCardHostsInsecureHttp",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "http://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "insecureHttp": true,
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "B03",
+      "group": "https",
+      "title": "http listed first is dropped; https used by default",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "http://agent.example.test/jsonrpc"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://secure.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "secure.example.test"
+        ],
+        "cardUnchanged": true
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "B04",
+      "group": "https",
+      "title": "http opt-in does not bypass the host list",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "http://other.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "insecureHttp": true,
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "B05a",
+      "group": "https",
+      "title": "ftp rejected with http opt-in on",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "ftp://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "insecureHttp": true,
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "B05b",
+      "group": "https",
+      "title": "ws rejected with http opt-in on",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "ws://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "insecureHttp": true,
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "B06",
+      "group": "https",
+      "title": "Local development: http://localhost with opt-in and localhost allowed",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "http://localhost:8080/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "localhost"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "localhost"
+        ]
+      },
+      "insecureHttp": true,
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "C01",
+      "group": "grpc",
+      "title": "gRPC first in card, A2A.Grpc not registered: error, no fallback",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "A2AException",
+        "egressHosts": [],
+        "messageContains": "no registered client factory"
+      },
+      "preferredBindings": [
+        "GRPC",
+        "JSONRPC"
+      ],
+      "grpcRegistered": false,
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create",
+      "briefExpectation": "fallback or clear error"
+    },
+    {
+      "id": "C02",
+      "group": "grpc",
+      "title": "JSON-RPC first in card, A2A.Grpc not registered: JSON-RPC used",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        },
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC",
+        "JSONRPC"
+      ],
+      "grpcRegistered": false,
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C03",
+      "group": "grpc",
+      "title": "gRPC first in card, gRPC preferred: gRPC selected",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "GRPC",
+        "egressHosts": [
+          "grpc.agent.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC",
+        "JSONRPC"
+      ],
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C04",
+      "group": "grpc",
+      "title": "JSON-RPC first in card, PreferredBindings gRPC-first: card order wins",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        },
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC",
+        "JSONRPC"
+      ],
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create",
+      "briefExpectation": "GRPC selected (PreferredBindings gRPC-first)",
+      "note": "PreferredBindings is a set; the factory walks the card's interfaces in declared order."
+    },
+    {
+      "id": "C05",
+      "group": "grpc",
+      "title": "JSON-RPC first in card, only GRPC preferred: gRPC selected",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        },
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "GRPC",
+        "egressHosts": [
+          "grpc.agent.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC"
+      ],
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C06",
+      "group": "grpc",
+      "title": "gRPC-only card with an https:// address",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        }
+      ],
+      "allowedHosts": [
+        "grpc.agent.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "GRPC",
+        "egressHosts": [
+          "grpc.agent.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC"
+      ],
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "C07",
+      "group": "grpc",
+      "title": "gRPC-only card with the spec's host:port address",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "grpc.agent.test:443"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "preferredBindings": [
+        "GRPC"
+      ],
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress",
+      "briefExpectation": "gRPC-only card passes",
+      "note": "A2A spec (PR #1997) gives gRPC addresses as hostname:port; the RC filter accepts only absolute https (or opted-in http) URLs."
+    },
+    {
+      "id": "C08",
+      "group": "grpc",
+      "title": "gRPC on a disallowed host fails before any call",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.evil.test"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "throws",
+        "exception": "InvalidOperationException",
+        "egressHosts": [],
+        "messageContains": "None of the addresses listed in the agent card are allowed"
+      },
+      "preferredBindings": [
+        "GRPC"
+      ],
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress"
+    },
+    {
+      "id": "C09",
+      "group": "grpc",
+      "title": "gRPC disallowed, HTTP+JSON allowed: falls back to HTTP+JSON",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.evil.test"
+        },
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "HTTP+JSON",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC",
+        "HTTP+JSON"
+      ],
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress; A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C10a",
+      "group": "grpc",
+      "title": "Same message over JSON-RPC",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C10b",
+      "group": "grpc",
+      "title": "Same message over HTTP+JSON",
+      "interfaces": [
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest"
+        }
+      ],
+      "allowedHosts": [
+        "agent.example.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "HTTP+JSON",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C10c",
+      "group": "grpc",
+      "title": "Same message over gRPC",
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://grpc.agent.test"
+        }
+      ],
+      "allowedHosts": [
+        "grpc.agent.test"
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "GRPC",
+        "egressHosts": [
+          "grpc.agent.test"
+        ]
+      },
+      "preferredBindings": [
+        "GRPC"
+      ],
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create"
+    },
+    {
+      "id": "C11",
+      "group": "grpc",
+      "title": "Default PreferredBindings with JSON-RPC listed before HTTP+JSON: card order wins",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/jsonrpc"
+        },
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest"
+        }
+      ],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "egressHosts": [
+          "agent.example.test"
+        ]
+      },
+      "source": "A2A src/A2A/Client/A2AClientFactory.Create",
+      "note": "Microsoft's doc comment says the default prefers HTTP+JSON first; the factory follows the card's order."
+    },
+    {
+      "id": "C12",
+      "group": "grpc",
+      "title": "Card with no interfaces: rejected by the SDK factory, not the host filter",
+      "interfaces": [],
+      "allowedHosts": null,
+      "expect": {
+        "outcome": "throws",
+        "exception": "A2AException",
+        "egressHosts": [],
+        "messageContains": "Available: [none]"
+      },
+      "source": "Microsoft.Agents.AI.A2A AgentCardExtensions.WithAllowedInterfacesOnly / IsAllowedAddress; A2A src/A2A/Client/A2AClientFactory.Create"
+    }
+  ]
+}

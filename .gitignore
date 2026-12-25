@@ -53,3 +53,11 @@ Thumbs.db
 .env
 .env.local
 *.local
+
+# .NET probe build output
+probes/microsoft-a2a-client/bin/
+probes/microsoft-a2a-client/obj/
+probes/microsoft-a2a-client/out/
+
+# Unpublished drafts: kept out of the public repo until approved
+docs/drafts/

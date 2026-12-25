@@ -1,0 +1,82 @@
+name: Microsoft A2A client probes
+
+# Runs the real Microsoft.Agents.AI.A2A client against in-process A2A test
+# agents (probes/microsoft-a2a-client) and fails when any case differs
+# from its expected outcome.
+#
+# - pinned: the versions the expectations were written for. Gates changes
+#   to the probe suite itself.
+# - latest: the newest published versions, weekly and on demand. A failure
+#   here means a release changed behavior; the job summary lists the cases.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - probes/microsoft-a2a-client/**
+      - .github/workflows/microsoft-a2a-probe.yml
+  pull_request:
+    paths:
+      - probes/microsoft-a2a-client/**
+      - .github/workflows/microsoft-a2a-probe.yml
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      maf-version:
+        description: Microsoft.Agents.AI.A2A version for the pinned run
+        default: 1.29.0-rc1
+      a2a-version:
+        description: A2A, A2A.Grpc and A2A.AspNetCore version for the pinned run
+        default: 1.0.0-preview4
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [pinned, latest]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip latest outside the schedule and manual runs
+        id: gate
+        run: |
+          if [ "${{ matrix.track }}" = latest ] && [ "${{ github.event_name }}" != schedule ] && [ "${{ github.event_name }}" != workflow_dispatch ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip != 'true'
+
+      - name: Build the probe image
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          MAF: ${{ matrix.track == 'latest' && '*-*' || inputs.maf-version || '1.29.0-rc1' }}
+          A2A: ${{ matrix.track == 'latest' && '*-*' || inputs.a2a-version || '1.0.0-preview4' }}
+        run: |
+          docker build -t probe \
+            --build-arg MAF_VERSION="$MAF" --build-arg A2A_VERSION="$A2A" \
+            probes/microsoft-a2a-client
+
+      - name: Run the probes
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/out" probe
+
+      - name: Job summary
+        if: always() && steps.gate.outputs.skip != 'true'
+        run: |
+          if [ -f out/results.md ]; then
+            { echo "## ${{ matrix.track }}"; cat out/results.md; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.skip != 'true'
+        with:
+          name: microsoft-a2a-probe-${{ matrix.track }}
+          path: out/
+          if-no-files-found: ignore

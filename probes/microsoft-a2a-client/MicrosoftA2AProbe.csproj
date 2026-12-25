@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Probes the real Microsoft.Agents.AI.A2A client (not a model of it).
+    Versions are build properties so CI can pin the baseline or float to
+    the newest release:
+      dotnet build -p:MafVersion=1.29.0-rc1 -p:A2AVersion=1.0.0-preview4
+      dotnet build -p:MafVersion="*-*" -p:A2AVersion="*-*"
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>A2ATestbed.Probes.MicrosoftA2AClient</RootNamespace>
+    <!-- AllowAgentCardHostsInsecureHttp is [Experimental("MAAI001")]. -->
+    <NoWarn>$(NoWarn);MAAI001</NoWarn>
+    <MafVersion Condition="'$(MafVersion)' == ''">1.29.0-rc1</MafVersion>
+    <A2AVersion Condition="'$(A2AVersion)' == ''">1.0.0-preview4</A2AVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The client under test. -->
+    <PackageReference Include="Microsoft.Agents.AI.A2A" Version="$(MafVersion)" />
+    <!-- Optional gRPC binding for the client, as Microsoft documents it. -->
+    <PackageReference Include="A2A.Grpc" Version="$(A2AVersion)" />
+    <!-- Test agents the probes talk to (JSON-RPC, HTTP+JSON, gRPC). -->
+    <PackageReference Include="A2A.AspNetCore" Version="$(A2AVersion)" />
+    <PackageReference Include="A2A.Grpc.AspNetCore" Version="$(A2AVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="cases.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
