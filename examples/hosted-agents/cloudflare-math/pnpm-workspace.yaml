@@ -1,0 +1,5 @@
+# pnpm 11+ reads settings here, not from the "pnpm" field in package.json.
+# wrangler needs these install scripts (esbuild and workerd binaries).
+allowBuilds:
+  esbuild: true
+  workerd: true

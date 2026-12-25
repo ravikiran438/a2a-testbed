@@ -1,0 +1,6 @@
+# pnpm 11+ reads settings here, not from the "pnpm" field in package.json.
+# Dependencies allowed to run install scripts; all others are refused.
+allowBuilds:
+  "@biomejs/biome": true
+  esbuild: true
+  lefthook: true

@@ -20,7 +20,7 @@ install:
     cd playground && pnpm install
     @echo ""
     @echo "→ Cloudflare math agent (Wrangler + types)..."
-    cd examples/hosted-agents/cloudflare-math && npm install
+    cd examples/hosted-agents/cloudflare-math && pnpm install
     @echo ""
     @echo "✓ All dependencies installed"
 
@@ -29,8 +29,8 @@ doctor:
     @echo "Checking toolchains..."
     @command -v python3 >/dev/null 2>&1 && echo "  ✓ python3   $$(python3 --version)" || echo "  ✗ python3   missing (required)"
     @command -v node    >/dev/null 2>&1 && echo "  ✓ node      $$(node --version)"    || echo "  ✗ node      missing (required for playground + math agent)"
-    @command -v npm     >/dev/null 2>&1 && echo "  ✓ npm       $$(npm --version)"     || echo "  ✗ npm       missing (required for the cloudflare agents)"
-    @command -v pnpm    >/dev/null 2>&1 && echo "  ✓ pnpm      $$(pnpm --version)"    || echo "  ✗ pnpm      missing (required for the playground — run 'corepack enable')"
+    @command -v npm     >/dev/null 2>&1 && echo "  ✓ npm       $$(npm --version)"     || echo "  ✗ npm       missing (used to install corepack)"
+    @command -v pnpm    >/dev/null 2>&1 && echo "  ✓ pnpm      $$(pnpm --version)"    || echo "  ✗ pnpm      missing (playground + cloudflare agents: run 'npm install --global corepack && corepack enable')"
     @command -v go      >/dev/null 2>&1 && echo "  ✓ go        $$(go version | awk '{print $$3}')" || echo "  ○ go        missing (optional, only for Go agent template)"
     @command -v java    >/dev/null 2>&1 && echo "  ✓ java      $$(java -version 2>&1 | head -1 | awk '{print $$3}' | tr -d '\"')" || echo "  ○ java      missing (optional)"
     @command -v wrangler >/dev/null 2>&1 && echo "  ✓ wrangler  $$(wrangler --version 2>&1 | head -1)" || echo "  ○ wrangler  missing (only needed to deploy the cloudflare-math agent)"
@@ -89,7 +89,7 @@ build-playground:
 # Cloudflare-math: typecheck only (Wrangler bundles at deploy time).
 build-math:
     @echo "→ Typechecking cloudflare-math worker..."
-    cd examples/hosted-agents/cloudflare-math && npm run typecheck
+    cd examples/hosted-agents/cloudflare-math && pnpm run typecheck
 
 
 # =============================================================================
@@ -118,7 +118,7 @@ dev:
 # Start a local cloudflare-math worker (Wrangler at http://localhost:8787).
 # Requires .dev.vars with GROQ_API_KEY (see examples/hosted-agents/cloudflare-math/README.md).
 math-dev:
-    cd examples/hosted-agents/cloudflare-math && npx wrangler dev
+    cd examples/hosted-agents/cloudflare-math && pnpm exec wrangler dev
 
 
 # =============================================================================
@@ -127,16 +127,16 @@ math-dev:
 
 # Deploy the cloudflare-math agent to Cloudflare Workers.
 math-deploy:
-    cd examples/hosted-agents/cloudflare-math && npx wrangler deploy
+    cd examples/hosted-agents/cloudflare-math && pnpm exec wrangler deploy
 
 # Deploy the cloudflare-task-runner reference agent.
 task-runner-deploy:
-    cd examples/hosted-agents/cloudflare-task-runner && npx wrangler deploy
+    cd examples/hosted-agents/cloudflare-task-runner && pnpm exec wrangler deploy
 
 # Deploy the cloudflare-push-receiver companion (captures webhooks
 # from any agent firing push notifications).
 push-receiver-deploy:
-    cd examples/hosted-agents/cloudflare-push-receiver && npx wrangler deploy
+    cd examples/hosted-agents/cloudflare-push-receiver && pnpm exec wrangler deploy
 
 
 # =============================================================================

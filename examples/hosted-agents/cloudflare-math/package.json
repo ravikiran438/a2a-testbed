@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "A2A 1.0 compliant math agent backed by Groq's Llama API, hosted on Cloudflare Workers.",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
@@ -13,8 +17,5 @@
     "@cloudflare/workers-types": "^5.20261011.1",
     "typescript": "^5.6.0",
     "wrangler": "^4.149.0"
-  },
-  "engines": {
-    "node": ">=22"
   }
 }

@@ -73,7 +73,7 @@ The dropdown renders new entries automatically.
 ## Run locally
 
 ```bash
-corepack enable  # activates the pinned pnpm (ships with Node)
+npm install --global corepack && corepack enable  # pinned pnpm 12; Node 25+ no longer bundles corepack
 pnpm install     # also installs git hooks via the `prepare` script
 pnpm dev         # http://localhost:5173/
 pnpm build       # static dist/ ready to host on any static-file CDN

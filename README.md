@@ -201,7 +201,7 @@ Run it locally:
 
 ```bash
 cd playground
-corepack enable   # activates the pinned pnpm
+npm install --global corepack && corepack enable   # Node 25+ no longer bundles corepack
 pnpm install
 pnpm dev
 ```

@@ -31,24 +31,24 @@ daily request count.
 1. A Cloudflare account (free).
 2. A Groq API key — sign up at <https://console.groq.com/> and
    create a key (free).
-3. Node.js 22+ (wrangler 4 requires it).
+3. Node.js 26+ and pnpm 12 (`npm install --global corepack && corepack enable` picks up the pinned pnpm).
 
 ## Deploy
 
 ```bash
 cd examples/hosted-agents/cloudflare-math
-npm install
+pnpm install
 
 # Authenticate Wrangler with your Cloudflare account.
-npx wrangler login
+pnpm exec wrangler login
 
 # Store the Groq API key as a Cloudflare secret (encrypted at rest;
 # never checked in).
-npx wrangler secret put GROQ_API_KEY
+pnpm exec wrangler secret put GROQ_API_KEY
 # (paste the key when prompted)
 
 # Deploy. Wrangler prints the public URL on success.
-npx wrangler deploy
+pnpm exec wrangler deploy
 ```
 
 You'll get back a URL like:
@@ -128,7 +128,7 @@ the right `"answer": <number>` field.
 ```bash
 cp .dev.vars.example .dev.vars
 # edit .dev.vars and paste your Groq API key
-npx wrangler dev
+pnpm exec wrangler dev
 ```
 
 Wrangler starts a local server at <http://localhost:8787>. Both the
@@ -189,7 +189,7 @@ What this worker deliberately doesn't do:
   on every call. Numerical answers are stable for well-formed math;
   the `explanation` string can vary in wording (the test runner
   should match against `answer`, not the explanation).
-- **Logs.** `npx wrangler tail` streams real-time logs from the
+- **Logs.** `pnpm exec wrangler tail` streams real-time logs from the
   deployed worker.
 
 ## Project layout

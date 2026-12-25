@@ -23,16 +23,16 @@ jobs:
         # deliberately when a new CPython ships; never float on "latest".
         python-version: ["3.12", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       # Node + Go let the polyglot subprocess tests run instead of skip.
       # Both setup actions are first-party and free on public-repo runners.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
-      - uses: actions/setup-go@v5
+          node-version: "26"
+      - uses: actions/setup-go@v7
         with:
           go-version: "stable"
       - name: Install (editable + dev extras)
@@ -51,12 +51,14 @@ jobs:
     env:
       LEFTHOOK: "0"   # skip the `prepare` hook install in CI
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
+      # Node 25+ no longer bundles corepack; install it so the pinned
+      # packageManager (pnpm) in package.json is still honored.
       - name: Enable pnpm (corepack)
-        run: corepack enable
+        run: npm install --global corepack@latest && corepack enable
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Biome (lint + format check)

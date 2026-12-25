@@ -20,6 +20,28 @@ versions may include breaking changes).
   runs the pinned versions on changes and the newest releases weekly.
   Checklist: `docs/microsoft-a2a-client-probes.md`.
 
+### Changed
+
+- **GitHub Action and workflows off the deprecated Node 20 runtime.** The
+  Action's `setup-uv` step moves to `astral-sh/setup-uv@v10`, and the
+  workflows to the current majors of `actions/checkout` (v7),
+  `setup-python` (v7), `setup-node` (v7), `setup-go` (v7) and
+  `upload-artifact` (v7), all on GitHub's Node 24 action runtime. CI
+  builds and tests on Node.js 26 LTS; corepack is installed explicitly,
+  since Node 25 and later no longer bundle it.
+- **Playground and Cloudflare example workers on Node.js 26 LTS and
+  pnpm 12.** Both declare `engines.node >=26` and `packageManager
+  pnpm@12.30.1`; the workers move from npm to pnpm (lockfiles imported,
+  same dependency versions). pnpm 11+ no longer reads the `pnpm` field in
+  `package.json`, so the build-script allowlist moves to
+  `pnpm-workspace.yaml` (`allowBuilds`). The playground takes
+  `@types/node` 26.
+- **Action self-test summary explains itself.** Each section says which
+  test agent it runs against and the expected result, section 2's
+  intended failure is labeled as such, and a closing verdict states
+  whether every result was the expected one. The drift check now requires
+  exactly the one intended failure.
+
 ## [0.3.0a4] — 2026-12-24
 
 ### Fixed

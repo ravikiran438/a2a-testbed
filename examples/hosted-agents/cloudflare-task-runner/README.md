@@ -100,9 +100,9 @@ entirely.
 
 ```bash
 cd examples/hosted-agents/cloudflare-task-runner
-npm install
-npx wrangler login
-npx wrangler deploy   # the [[migrations]] block creates the DO class on first deploy
+pnpm install
+pnpm exec wrangler login
+pnpm exec wrangler deploy   # the [[migrations]] block creates the DO class on first deploy
 ```
 
 Then deploy the companion receiver so `push_fires_on_completion`
@@ -110,10 +110,10 @@ has a webhook target:
 
 ```bash
 cd ../cloudflare-push-receiver
-npm install
-npx wrangler kv namespace create RECEIVED   # if not already created
+pnpm install
+pnpm exec wrangler kv namespace create RECEIVED   # if not already created
 # Paste id into wrangler.toml's [[kv_namespaces]] entry.
-npx wrangler deploy
+pnpm exec wrangler deploy
 ```
 
 ## Verify

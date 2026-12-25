@@ -48,7 +48,7 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.skip != 'true'
 
       - name: Build the probe image
@@ -74,7 +74,7 @@ jobs:
             { echo "## ${{ matrix.track }}"; cat out/results.md; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.skip != 'true'
         with:
           name: microsoft-a2a-probe-${{ matrix.track }}
