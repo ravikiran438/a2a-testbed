@@ -7,6 +7,8 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+## [0.3.0a5] — 2026-12-27
+
 ### Fixed
 
 - **`provider.url` is required when `provider` is present.** A2A 1.0
