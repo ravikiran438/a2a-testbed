@@ -65,7 +65,7 @@ jobs:
         run: pnpm lint
       - name: Typecheck
         run: pnpm typecheck
-      - name: Card verdicts match the CLI (Vitest)
+      - name: Tests (Vitest; card verdicts shared with the CLI)
         run: pnpm test
       - name: Build
         run: pnpm build

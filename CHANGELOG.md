@@ -47,6 +47,15 @@ versions may include breaking changes).
 
 ### Changed
 
+- **`transport.version_not_supported` also checks for side effects.** An
+  agent that creates a task for a request with an unsupported
+  `A2A-Version` and only then answers -32009 is reported as a deviation:
+  the client is told the work was not done while it was, so a retry
+  duplicates it. The probe carries a fresh `contextId`, and `ListTasks`
+  afterwards must show no task in that context. Agents without
+  `ListTasks` pass with a note that side effects were not checked. CLI and
+  browser validator both. Suggested in the project's A2A discussion thread.
+
 - **Each card defect is reported once.** The CLI's
   `agent_card_skill_attributes` no longer repeats an empty skills list or
   duplicate skill ids (owned by `agent_card_required_fields` and

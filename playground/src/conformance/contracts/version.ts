@@ -76,10 +76,13 @@ export const versionNotSupported: Contract = {
     if (probe.isLegacy) {
       return 'skipped — A2A 0.3 agent; version negotiation was introduced in 1.0';
     }
+    // A fresh context, so ListTasks afterwards shows whether the rejected
+    // request left a task behind (see `sideEffect`).
+    const contextId = `version-probe-${crypto.randomUUID()}`;
     const { body, status } = await jsonRpcCall(
       agentUrl,
       probe.method('send'),
-      probe.sendParams('version negotiation probe'),
+      probe.sendParams('version negotiation probe', undefined, { contextId }),
       'version-not-supported-probe',
       { ...probe.headers(), [VERSION_HEADER]: '99.0' },
     );
@@ -95,14 +98,43 @@ export const versionNotSupported: Contract = {
       );
     }
     const code = errorCode(env);
-    if (code === VERSION_NOT_SUPPORTED_CODE) return;
+    const leak = await sideEffect(probe, contextId);
+    if (code === VERSION_NOT_SUPPORTED_CODE) return leak ?? undefined;
     const message = (env.error as { message?: unknown } | undefined)?.message;
-    return (
+    const wrongCode =
       `agent refused A2A-Version 99.0 (good) but with code ${code} (${message ?? '?'}); ` +
-      `spec mandates ${VERSION_NOT_SUPPORTED_CODE} (VersionNotSupportedError)`
-    );
+      `spec mandates ${VERSION_NOT_SUPPORTED_CODE} (VersionNotSupportedError)`;
+    return leak ? `${wrongCode}; ${leak}` : wrongCode;
   },
 };
+
+/** A rejected request should leave no trace. Seen from outside through
+ *  ListTasks on the probe's context: a task there means the agent did the
+ *  work and only then rejected the version. Null when no task is found or
+ *  when it cannot be observed (no ListTasks); the Python contract reports
+ *  the latter as an informational note. */
+async function sideEffect(probe: AgentProbe, contextId: string): Promise<string | null> {
+  const env = await probe.call('list', { contextId });
+  if (errorCode(env) !== null) return null;
+  const result = env.result as unknown;
+  const tasks = Array.isArray(result) ? result : (result as { tasks?: unknown } | null)?.tasks;
+  if (!Array.isArray(tasks)) return null;
+  // Filter here as well: an agent may ignore the contextId filter.
+  const left = tasks
+    .map((t) => probe.taskOf(t))
+    .filter(
+      (t): t is Record<string, unknown> =>
+        Boolean(t) &&
+        typeof t === 'object' &&
+        (t as Record<string, unknown>).contextId === contextId,
+    );
+  if (left.length === 0) return null;
+  return (
+    `agent rejected A2A-Version 99.0 but had already created task ${JSON.stringify(left[0].id)} ` +
+    `for the request (${probe.method('list')}, contextId ${contextId}); a rejected request ` +
+    'should have no side effects'
+  );
+}
 
 const ONEOF = ['task', 'message'];
 
