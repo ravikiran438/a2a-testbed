@@ -19,9 +19,17 @@ a completed ScenarioResult). A future ``run_all`` orchestrates both.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
+import functools
 from collections.abc import Iterable
-from typing import Optional
+from typing import Any, Optional
 
+from a2a_testbed.contracts.transport.rest_content_type import (
+    make_rest_content_type_contract,
+)
+from a2a_testbed.contracts.transport.rest_error_info import (
+    make_rest_error_info_contract,
+)
 from a2a_testbed.contracts.base import (
     DEFAULT_CONTRACT_TIMEOUT_S,
     Contract,
@@ -231,8 +239,48 @@ from a2a_testbed.core.types import Scenario, ScenarioResult
 from a2a_testbed.transport import Transport
 
 
+#: Rules of the JSON-RPC binding (§9): envelopes, ids, error codes and
+#: method names. They do not apply to an agent swept over HTTP+JSON.
+JSONRPC_ONLY = frozenset(
+    {
+        "transport.jsonrpc_envelope",
+        "transport.jsonrpc_error_code_range",
+        "transport.jsonrpc_id_echo",
+        "transport.jsonrpc_result_xor_error",
+        "transport.jsonrpc_version_field",
+        "transport.method_not_found",
+        "transport.streaming_jsonrpc_framing",
+        "transport.error_data_atype",
+        "transport.advertised_version_served",
+    }
+)
+
+
+def _binding_gate(contract: Contract, transport: Transport) -> Contract:
+    """Skip a JSON-RPC-only contract when the sweep speaks HTTP+JSON.
+
+    The binding is read when the contract runs: a live sweep picks it
+    from the AgentCard after the contracts are built."""
+    inner = contract.verify_fn
+
+    @functools.wraps(inner)
+    async def verify(*args: Any, **kwargs: Any) -> Any:
+        if transport.binding != "JSONRPC":
+            return f"skipped — a JSON-RPC binding rule (§9); swept over {transport.binding}"
+        return await inner(*args, **kwargs)
+
+    return dataclasses.replace(contract, verify_fn=verify)
+
+
 def transport_contracts(transport: Transport, agent_url: str) -> list[Contract]:
     """Build every spec-derived transport contract for one agent."""
+    return [
+        _binding_gate(c, transport) if c.id in JSONRPC_ONLY else c
+        for c in _all_transport_contracts(transport, agent_url)
+    ]
+
+
+def _all_transport_contracts(transport: Transport, agent_url: str) -> list[Contract]:
     return [
         # AgentCard discovery + structural shape (§4.4, §8)
         make_well_known_card_contract(transport, agent_url),
@@ -313,6 +361,9 @@ def transport_contracts(transport: Transport, agent_url: str) -> list[Contract]:
         make_push_set_task_not_found_contract(transport, agent_url),
         make_push_get_task_not_found_contract(transport, agent_url),
         make_push_fires_on_completion_contract(transport, agent_url),
+        # HTTP+JSON binding (§11); skipped for JSON-RPC sweeps
+        make_rest_error_info_contract(transport, agent_url),
+        make_rest_content_type_contract(transport, agent_url),
     ]
 
 

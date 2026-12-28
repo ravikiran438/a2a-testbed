@@ -1159,12 +1159,21 @@ def conformance_cmd(
         ),
     ),
     card_jwks: str | None = typer.Option(None, "--card-jwks", help=_CARD_JWKS_HELP),
+    binding: str = typer.Option(
+        "auto",
+        "--binding",
+        help=(
+            "Protocol binding to sweep: 'auto' (JSON-RPC when the AgentCard offers it, "
+            "else HTTP+JSON when it offers that), 'jsonrpc' or 'http-json'."
+        ),
+    ),
     rpc_url: str | None = typer.Option(
         None,
         "--rpc-url",
         help=(
-            "JSON-RPC endpoint to probe. Default: the JSONRPC interface URL in the "
-            "AgentCard (its path on the swept host when the card names another host)."
+            "Endpoint to probe (the base URL of the REST routes for --binding "
+            "http-json). Default: the interface URL in the AgentCard for the binding "
+            "(its path on the swept host when the card names another host)."
         ),
     ),
     only: list[str] | None = typer.Option(
@@ -1227,6 +1236,7 @@ def conformance_cmd(
             push_receiver=push_receiver,
             only=only or None,
             rpc_url=rpc_url,
+            binding=binding,
         )
 
     if not quiet:
@@ -1252,7 +1262,10 @@ def conformance_cmd(
             + (", no A2A-Version header" if legacy else ", A2A-Version: 1.0")
             + f"; push receiver: {report.push_receiver}"
         )
-        console.print(f"RPC endpoint: {report.rpc_endpoint}")
+        if report.binding == "HTTP+JSON":
+            console.print(f"HTTP+JSON base URL: {report.rpc_endpoint}")
+        else:
+            console.print(f"RPC endpoint: {report.rpc_endpoint}")
     _emit(
         report,
         fmt=fmt,

@@ -7,8 +7,46 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+### Changed
+
+- **The website leads with the CI gate.** The homepage headline is now "The CI
+  gate for A2A agents"; the GitHub Action section, with the new binding,
+  signature, TCK, MCP and badge options, follows the hero, and the
+  simulator, ACS governance and AG-UI material moves under "Explore".
+
 ### Added
 
+- **Client report card.** SDK-neutral client cases
+  (`probes/client-cases.json`) check how an A2A client picks an interface
+  from an AgentCard (A2A 1.0 §8.3.2: first supported entry in card order,
+  that entry's URL, exactly its tenant). A probe runs them against the
+  Python a2a-sdk client through an in-memory transport; 1.4.1 follows the
+  spec in all 10 judged cases. A weekly workflow re-runs them against the
+  newest release, and `docs/client-report-card.md` collects the results.
+- **The official A2A TCK and MCP conformance suite as optional Action
+  stages.** `tck: true` runs the A2A TCK (a2aproject/a2a-tck, at
+  `tck-ref`, on Python 3.15) against the swept agent; `mcp-url` runs
+  `@modelcontextprotocol/conformance` (0.2.0 by default) against an MCP
+  server, with or without an A2A sweep. Their reports land in the
+  report directory (`tck/`, `mcp/`, and `mcp.xml` as JUnit), their
+  results are summarized in the job summary, and their failures fail the
+  step. Both suites were run end to end through the Action's script
+  against local servers before release.
+
+- **HTTP+JSON agents can be swept.** A new `--binding` option (Action
+  input `binding`) chooses between JSON-RPC and the HTTP+JSON binding
+  (A2A 1.0 §11). `auto`, the default, uses JSON-RPC when the AgentCard
+  offers it and HTTP+JSON when that is the only binding offered, so an
+  agent that serves REST only is now swept instead of failing every call.
+  Calls follow the routes in a2a.proto's `google.api.http` rules, and
+  errors are read from the `google.rpc.ErrorInfo` reason and compared as
+  their A2A codes, so the existing contracts apply unchanged. The nine
+  JSON-RPC envelope rules skip over HTTP+JSON, and two new contracts run
+  there instead: `transport.rest_error_info` (§11.6 error format and the
+  §5.4 HTTP status) and `transport.rest_content_type` (§11.1
+  `application/a2a+json`). The oracle matrix gains two cells served by the
+  a2a-sdk's own REST routes; both pass. The browser validator still
+  sweeps JSON-RPC only.
 - **Conformance badge.** Every run can write a shields.io endpoint file:
   any `--report` path ending in `.badge.json`, or `--format badge` on
   stdout. The Action writes one per run and exposes its path as the new

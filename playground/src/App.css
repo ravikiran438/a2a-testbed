@@ -2527,3 +2527,19 @@
   gap: 10px;
   padding: 6px 0 2px;
 }
+
+/* "Gate your agent in CI": the four things the gate adds, as a list. */
+.ci-points {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+.ci-points li + li {
+  margin-top: 0.35rem;
+}
+
+/* In-page links from the hero land below the sticky header. */
+#ci,
+#explore {
+  scroll-margin-top: 4.5rem;
+}

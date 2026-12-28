@@ -100,6 +100,8 @@ class SweepReport:
     #: JSON-RPC endpoint a live sweep used, with how it was chosen.
     rpc_endpoint: Optional[str] = None
     rpc_url: Optional[str] = None
+    #: Protocol binding a live sweep spoke ("JSONRPC" or "HTTP+JSON").
+    binding: Optional[str] = None
     strict: bool = False
 
     @property
@@ -164,6 +166,7 @@ def to_json(report: SweepReport) -> str:
         "protocol_version": report.protocol_version,
         "push_receiver": report.push_receiver,
         "rpc_url": report.rpc_url,
+        "binding": report.binding,
         "spec": {
             "name": meta.name,
             "version": meta.version,
@@ -358,7 +361,8 @@ def to_markdown(report: SweepReport) -> str:
         f"### {what}: {headline}",
         "",
         f"`{report.target}` vs. {spec}"
-        + (f", probed as A2A {report.protocol_version}" if report.protocol_version else ""),
+        + (f", probed as A2A {report.protocol_version}" if report.protocol_version else "")
+        + (" over HTTP+JSON" if report.binding == "HTTP+JSON" else ""),
         "",
         f"**{s['pass']}** passed · **{s['warn']}** deviations · **{s['skip']}** skipped · "
         f"**{s['fail']}** failed · **{s['error']}** errors · **{s[ACCEPTED]}** accepted "

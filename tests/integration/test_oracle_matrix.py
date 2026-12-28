@@ -19,6 +19,7 @@ from __future__ import annotations
 import pytest
 
 from a2a_testbed.conformance import run_sweep
+from a2a_testbed.contracts.runner import JSONRPC_ONLY
 from a2a_testbed.contracts.transport.card_signature import CARD_JWKS_ENV
 from tests.oracles.sdk_agents import ORACLE_JWKS, build_sdk_agent, serve
 
@@ -80,8 +81,13 @@ EXPECTED_DEVIATIONS = {
 }
 
 
-def expected_skips(version: str, kind: str) -> set[str]:
+#: HTTP+JSON binding rules (§11): do not apply to a JSON-RPC sweep.
+REST_ONLY = {"transport.rest_error_info", "transport.rest_content_type"}
+
+
+def expected_skips(version: str, kind: str, binding: str = "JSONRPC") -> set[str]:
     skips = set(NEGATIVE_CAPABILITY if kind == "task" else NEEDS_TASKS_STREAMING_OR_PUSH)
+    skips |= JSONRPC_ONLY if binding == "HTTP+JSON" else REST_ONLY
     if version == "0.3":
         skips |= ONLY_IN_1_0
         # The 0.3 oracle serves its card unsigned; 1.0 and dual cards are
@@ -91,29 +97,36 @@ def expected_skips(version: str, kind: str) -> set[str]:
     return skips
 
 
-# Paths are varied on purpose; none is the /a2a/v1/ fallback.
+# Paths are varied on purpose; none is the /a2a/v1/ fallback. The
+# HTTP+JSON cells serve the a2a-sdk's REST routes (§11) and are picked by
+# --binding auto because their card offers only that interface.
 CELLS = [
-    ("1.0", "task", "/rpc"),
-    ("1.0", "message", "/"),
-    ("0.3", "task", "/a2a"),
-    ("0.3", "message", "/rpc"),
-    ("dual", "task", "/a2a"),
-    ("dual", "message", "/jsonrpc"),
+    ("1.0", "task", "/rpc", "JSONRPC"),
+    ("1.0", "message", "/", "JSONRPC"),
+    ("0.3", "task", "/a2a", "JSONRPC"),
+    ("0.3", "message", "/rpc", "JSONRPC"),
+    ("dual", "task", "/a2a", "JSONRPC"),
+    ("dual", "message", "/jsonrpc", "JSONRPC"),
+    ("1.0", "task", "/api", "HTTP+JSON"),
+    ("1.0", "message", "/v1", "HTTP+JSON"),
 ]
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("version, kind, path", CELLS, ids=[" ".join(c) for c in CELLS])
-async def test_every_contract_has_the_expected_result(version, kind, path, monkeypatch):
+@pytest.mark.parametrize("version, kind, path, binding", CELLS, ids=[" ".join(c) for c in CELLS])
+async def test_every_contract_has_the_expected_result(version, kind, path, binding, monkeypatch):
     monkeypatch.setenv(CARD_JWKS_ENV, ORACLE_JWKS)
-    async with serve(lambda base: build_sdk_agent(base, version, rpc_path=path, kind=kind)) as url:
+    async with serve(
+        lambda base: build_sdk_agent(base, version, rpc_path=path, kind=kind, binding=binding)
+    ) as url:
         report = await run_sweep(url, push_receiver="local")
 
     assert report.rpc_url.rstrip("/") == (url + path).rstrip("/")
     assert "from the AgentCard" in report.rpc_endpoint
     assert report.protocol_version == ("0.3" if version == "0.3" else "1.0")
+    assert report.binding == binding
 
-    skips = expected_skips(version, kind)
+    skips = expected_skips(version, kind, binding)
     deviations = EXPECTED_DEVIATIONS.get(version, {})
 
     def expected(row) -> bool:

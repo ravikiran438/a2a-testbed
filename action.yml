@@ -40,6 +40,12 @@ inputs:
       loopback, so use hosted (or your own receiver URL) for it.
     required: false
     default: auto
+  binding:
+    description: >-
+      Protocol binding to sweep: auto (JSON-RPC when the card offers it, else
+      HTTP+JSON when it offers that), jsonrpc or http-json.
+    required: false
+    default: auto
   rpc-url:
     description: >-
       JSON-RPC endpoint to probe. Default: the JSONRPC interface URL in the
@@ -53,6 +59,41 @@ inputs:
       a JWKS file in the repository, an https URL, or the JWKS JSON. Without
       it, a signature is verified only when its header names a jku; an
       unsigned card skips the check.
+    required: false
+    default: ""
+  tck:
+    description: >-
+      Also run the official A2A TCK (a2aproject/a2a-tck) against url, after
+      the sweep. Its reports land in report-dir/tck and its summary in the job
+      summary; a failed MUST requirement fails the step. The baseline does not
+      apply to it.
+    required: false
+    default: "false"
+  tck-ref:
+    description: Git ref (branch, tag or commit) of a2aproject/a2a-tck to run.
+    required: false
+    default: main
+  tck-level:
+    description: TCK requirement level to run (must, should or may; empty runs all).
+    required: false
+    default: must
+  tck-python:
+    description: Python version for the TCK (it requires 3.15 or newer).
+    required: false
+    default: "3.15"
+  mcp-url:
+    description: >-
+      Also run the official MCP conformance suite
+      (@modelcontextprotocol/conformance) against this MCP server URL (for
+      example https://agent.example.com/mcp). Can be used without url or card.
+    required: false
+    default: ""
+  mcp-conformance-version:
+    description: Version of @modelcontextprotocol/conformance to run.
+    required: false
+    default: 0.2.0
+  mcp-expected-failures:
+    description: The MCP suite's own baseline file (YAML) of accepted failures.
     required: false
     default: ""
   timeout:
@@ -133,6 +174,14 @@ runs:
         INPUT_PROTOCOL_VERSION: ${{ inputs.protocol-version }}
         INPUT_PUSH_RECEIVER: ${{ inputs.push-receiver }}
         INPUT_RPC_URL: ${{ inputs.rpc-url }}
+        INPUT_BINDING: ${{ inputs.binding }}
+        INPUT_TCK: ${{ inputs.tck }}
+        INPUT_TCK_REF: ${{ inputs.tck-ref }}
+        INPUT_TCK_LEVEL: ${{ inputs.tck-level }}
+        INPUT_TCK_PYTHON: ${{ inputs.tck-python }}
+        INPUT_MCP_URL: ${{ inputs.mcp-url }}
+        INPUT_MCP_CONFORMANCE_VERSION: ${{ inputs.mcp-conformance-version }}
+        INPUT_MCP_EXPECTED_FAILURES: ${{ inputs.mcp-expected-failures }}
         A2A_TESTBED_CARD_JWKS: ${{ inputs.card-jwks }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}
         INPUT_RETRIES: ${{ inputs.retries }}

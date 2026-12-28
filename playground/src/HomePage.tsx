@@ -279,27 +279,14 @@ export function HomePage({ onOpen, onOpenBuiltin, onOpenValidate }: Props) {
           <HeroArt />
         </div>
         <div className="hero-tag">
-          A2A multi-agent testbed
+          A2A conformance testing
           <span className="hero-domain"> · a2a-testbed.com</span>
         </div>
-        <h1>Test A2A agent networks before you ship them</h1>
+        <h1>The CI gate for A2A agents</h1>
         <p className="hero-lead">
-          A polyglot, JSON-driven multi-agent simulator with a scenario runner, observer pattern,
-          virtual time control, fault injection, and an in-browser AgentCard <em>and</em> Agent
-          Control Specification (ACS) validator. Exercises multi-agent A2A interactions end-to-end
-          across runtimes — declarative scenarios, real wire traffic.
-        </p>
-        <p className="hero-lead">
-          Then layer <strong>ACS runtime governance</strong> on those flows: deterministic allow /
-          warn / deny / escalate verdicts at each lifecycle checkpoint, fail-closed enforcement that
-          blocks a handoff before it's sent, validated in both the CLI and the browser.
-        </p>
-        <p className="hero-lead">
-          And carry those decisions to the human. <strong>AG-UI</strong> is the agent&#8596;human
-          transport; when a control needs a person — approve this, rate that — the testbed projects
-          the ACS verdict onto an AG-UI <em>interrupt</em> and resolves it fail-closed, right in the
-          browser. Governance on the agent&#8596;agent edge, made visible on the agent&#8596;human
-          one.
+          Spec-derived conformance checks for A2A 1.0 and 0.3 agents, on every pull request. Each
+          check cites the clause it enforces, and results land where reviewers already look: the job
+          summary, code scanning and your README badge.
         </p>
         <p className="hero-sublead">
           <strong>Harness-agnostic.</strong> Whatever runtime your agent lives inside — Claude Code,
@@ -307,18 +294,15 @@ export function HomePage({ onOpen, onOpenBuiltin, onOpenValidate }: Props) {
           publishes on the wire conforms to A2A.
         </p>
         <div className="hero-actions">
-          <button className="btn primary" onClick={() => onOpen('scenario')}>
-            Run sample scenario →
-          </button>
+          <a className="btn primary" href="#ci">
+            Add it to CI ↓
+          </a>
           <button className="btn" onClick={() => onOpenValidate('agentcard')}>
-            Validate an AgentCard
+            Check an AgentCard or agent now
           </button>
-          <button className="btn" onClick={() => onOpenValidate('acs')}>
-            Validate an ACS manifest
-          </button>
-          <button className="btn" onClick={() => onOpen('agui')}>
-            Governance over AG-UI
-          </button>
+          <a className="btn" href="#explore">
+            Explore the testbed ↓
+          </a>
         </div>
         <p className="hero-install">
           <code>pip install a2a-testbed</code> or <code>uvx a2a-testbed</code> ·{' '}
@@ -333,6 +317,100 @@ export function HomePage({ onOpen, onOpenBuiltin, onOpenValidate }: Props) {
           >
             GitHub Action ↗
           </a>
+        </p>
+      </section>
+
+      <section className="generate-manifest" id="ci">
+        <h2>Gate your agent in CI</h2>
+        <p className="why-lead">
+          Sweep a running agent (a preview deployment, or one you start inside the job) and lint the
+          AgentCard file with no server at all. Failures show up in the job summary and in code
+          scanning; known failures go in a baseline file with a reason each.
+        </p>
+        <pre className="how-code">
+          {`# .github/workflows/a2a.yml
+- uses: ravikiran438/a2a-testbed@v0
+  with:
+    url: \${{ steps.deploy.outputs.preview_url }}   # a running agent
+    card: agent-card.json                           # and/or a card file
+    # optional:
+    card-jwks: keys/agent-card.jwks.json            # verify the card's signature
+    tck: true                                       # also run the official A2A TCK
+    mcp-url: https://my-agent.example.com/mcp       # and the MCP conformance suite`}
+        </pre>
+        <ul className="ci-points">
+          <li>
+            <strong>Both bindings.</strong> JSON-RPC and HTTP+JSON agents, A2A 1.0 and 0.3; the
+            binding and endpoint come from the AgentCard.
+          </li>
+          <li>
+            <strong>Signed cards.</strong> AgentCard signatures are verified over the spec&apos;s
+            canonical form, not only shape-checked.
+          </li>
+          <li>
+            <strong>Reports CI understands.</strong> SARIF for code scanning, JUnit, a Markdown job
+            summary, and a shields.io badge for your README.
+          </li>
+          <li>
+            <strong>Official suites in the same job.</strong> The A2A TCK and the MCP conformance
+            suite run as optional stages, summarized next to the sweep.
+          </li>
+        </ul>
+        <p>Any other CI, or your terminal, with nothing to install up front:</p>
+        <pre className="how-code">
+          {`$ uvx a2a-testbed lint-card agent-card.json
+$ uvx a2a-testbed conformance https://my-agent.example.com \\
+    -o results.sarif -o results.xml -o a2a.badge.json
+
+# exit codes: 0 conformant, 1 a contract failed,
+#             3 the agent did not answer some checks, 2 usage or unreachable`}
+        </pre>
+        <p>
+          <a
+            className="btn small"
+            href="https://github.com/ravikiran438/a2a-testbed/blob/main/docs/ci.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Read the CI guide ↗
+          </a>{' '}
+          <a
+            className="btn small"
+            href="https://github.com/ravikiran438/a2a-testbed/blob/main/docs/client-report-card.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Client report card ↗
+          </a>
+        </p>
+      </section>
+
+      <section className="generate-manifest explore-intro" id="explore">
+        <h2>Explore</h2>
+        <p className="why-lead">
+          Beyond the gate, the testbed is a polyglot, JSON-driven multi-agent simulator: a scenario
+          runner with an observer pattern, virtual time control and fault injection, and in-browser
+          AgentCard and Agent Control Specification (ACS) validators.
+        </p>
+        <p className="why-lead">
+          <strong>ACS runtime governance</strong> layers deterministic allow / warn / deny /
+          escalate verdicts onto those flows, fail-closed, in both the CLI and the browser. When a
+          control needs a person, the verdict is projected onto an <strong>AG-UI</strong> interrupt
+          and resolved right in the browser: governance on the agent&#8596;agent edge, made visible
+          on the agent&#8596;human one.
+        </p>
+        <p className="why-lead">
+          Scenarios can also check extension semantics: a step&apos;s <code>expect.extensions</code>{' '}
+          calls a tool on the extension&apos;s own MCP server and fails unless it returns the
+          expected verdict (
+          <a
+            href="https://github.com/ravikiran438/a2a-testbed/blob/main/docs/scenarios.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            extension checks ↗
+          </a>
+          ).
         </p>
       </section>
 
@@ -577,58 +655,6 @@ export function HomePage({ onOpen, onOpenBuiltin, onOpenValidate }: Props) {
             <code>agents/&lt;language&gt;-template/</code>.
           </li>
         </ol>
-      </section>
-
-      <section className="generate-manifest">
-        <div className="section-head-row">
-          <h2>Gate your agent in CI</h2>
-          <span className="experimental-badge">new</span>
-        </div>
-        <p className="why-lead">
-          The same conformance checks, on every pull request. Sweep a running agent (a preview
-          deployment, or one you start inside the job) and lint the AgentCard file with no server at
-          all. Failures show up in the job summary and in code scanning; known failures go in a
-          baseline file with a reason each.
-        </p>
-        <pre className="how-code">
-          {`# .github/workflows/a2a.yml
-- uses: ravikiran438/a2a-testbed@v0
-  with:
-    url: \${{ steps.deploy.outputs.preview_url }}   # a running agent
-    card: agent-card.json                           # and/or a card file`}
-        </pre>
-        <p>Any other CI, or your terminal, with nothing to install up front:</p>
-        <pre className="how-code">
-          {`$ uvx a2a-testbed lint-card agent-card.json
-$ uvx a2a-testbed conformance https://my-agent.example.com \\
-    -o results.sarif -o results.xml
-
-# exit codes: 0 conformant, 1 a contract failed,
-#             3 the agent did not answer some checks, 2 usage or unreachable`}
-        </pre>
-        <p>
-          Scenarios can also check extension semantics: a step&apos;s <code>expect.extensions</code>{' '}
-          calls a tool on the extension&apos;s own MCP server and fails unless it returns the
-          expected verdict.
-        </p>
-        <p>
-          <a
-            className="btn small"
-            href="https://github.com/ravikiran438/a2a-testbed/blob/main/docs/ci.md"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Read the CI guide ↗
-          </a>{' '}
-          <a
-            className="btn small"
-            href="https://github.com/ravikiran438/a2a-testbed/blob/main/docs/scenarios.md"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Extension checks ↗
-          </a>
-        </p>
       </section>
 
       <section className="generate-manifest">

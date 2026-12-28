@@ -38,6 +38,19 @@ def make_send_message_required_fields_contract(transport: Transport, agent_url: 
             "method": probe.method("send"),
             "params": {"message": message},
         }
+        if probe.is_rest:
+            # §11.6: a rejected request is an HTTP error with a Status body.
+            body = await probe.call("send", bad_payload["params"], timeout=5.0)
+            status = probe.last_http.get("status")
+            assert "error" in body, (
+                f"malformed {probe.method('send')} produced a result response "
+                f"(HTTP {status}); spec §3.1.1 requires REQUIRED fields to be enforced"
+            )
+            assert status == 400, (
+                f"malformed {probe.method('send')} was refused with HTTP {status}; "
+                "a request missing REQUIRED fields is 400 Bad Request (§11.6)"
+            )
+            return
         async with httpx.AsyncClient(timeout=5.0) as client:
             resp = await client.post(probe.rpc_url, json=bad_payload, headers=probe.headers())
         assert resp.status_code in (200, 400), (

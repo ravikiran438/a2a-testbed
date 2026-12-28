@@ -46,16 +46,19 @@ def make_extended_card_capability_consistency_contract(
             "method": probe.method("extended_card"),
             "params": {},
         }
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.post(probe.rpc_url, json=req, headers=probe.headers())
-        check_endpoint(probe.rpc_url, req["method"], resp.status_code, resp.text)
-        try:
-            body = json.loads(resp.text)
-        except json.JSONDecodeError:
-            raise AssertionError(
-                f"extendedAgentCard=false but extended card op returned "
-                f"non-JSON (status {resp.status_code}); expected JSON-RPC error"
-            )
+        if probe.is_rest:
+            body = await probe.call("extended_card", {}, timeout=5.0)
+        else:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                resp = await client.post(probe.rpc_url, json=req, headers=probe.headers())
+            check_endpoint(probe.rpc_url, req["method"], resp.status_code, resp.text)
+            try:
+                body = json.loads(resp.text)
+            except json.JSONDecodeError:
+                raise AssertionError(
+                    f"extendedAgentCard=false but extended card op returned "
+                    f"non-JSON (status {resp.status_code}); expected JSON-RPC error"
+                )
         if "result" in body and body.get("error") is None:
             raise AssertionError(
                 "agent advertises extendedAgentCard=false but "

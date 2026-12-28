@@ -1,0 +1,264 @@
+{
+  "description": "SDK-neutral A2A client cases: how a client picks an interface from an AgentCard and addresses it. Expectations follow A2A 1.0 §8.3.2 (Client Protocol Selection): select the first supported transport in card order, use the URL of the selected entry, and send exactly its tenant. A case with \"observe\": true has no spec verdict; its behavior is recorded only. clientBindings is what the client is configured to support; omitted means the SDK default.",
+  "cases": [
+    {
+      "id": "S01",
+      "rule": "§8.3.2 (1), (3)",
+      "title": "One JSON-RPC interface",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://agent.example.test/rpc",
+        "tenant": null
+      }
+    },
+    {
+      "id": "S02",
+      "rule": "§8.3.2 (2)",
+      "title": "Card prefers HTTP+JSON; client supports both",
+      "clientBindings": [
+        "JSONRPC",
+        "HTTP+JSON"
+      ],
+      "interfaces": [
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest",
+          "version": "1.0"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "HTTP+JSON",
+        "url": "https://agent.example.test/rest",
+        "tenant": null
+      }
+    },
+    {
+      "id": "S03",
+      "rule": "§8.3.2 (2)",
+      "title": "Card prefers JSON-RPC; client supports both",
+      "clientBindings": [
+        "HTTP+JSON",
+        "JSONRPC"
+      ],
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0"
+        },
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://agent.example.test/rpc",
+        "tenant": null
+      }
+    },
+    {
+      "id": "S04",
+      "rule": "§8.3.2 (1)",
+      "title": "First entry is a binding the client lacks (gRPC)",
+      "clientBindings": [
+        "JSONRPC"
+      ],
+      "interfaces": [
+        {
+          "binding": "GRPC",
+          "url": "https://agent.example.test:8443",
+          "version": "1.0"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://agent.example.test/rpc",
+        "tenant": null
+      }
+    },
+    {
+      "id": "S05",
+      "rule": "§8.3.2 (1)",
+      "title": "First entry is a custom binding URI",
+      "clientBindings": [
+        "JSONRPC"
+      ],
+      "interfaces": [
+        {
+          "binding": "https://bindings.example.test/websocket/v1",
+          "url": "wss://agent.example.test/ws",
+          "version": "1.0"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://agent.example.test/rpc",
+        "tenant": null
+      }
+    },
+    {
+      "id": "S06",
+      "rule": "§8.3.2 (3)",
+      "title": "Interface on another host than the card",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://rpc.other.example.test/a2a",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://rpc.other.example.test/a2a",
+        "tenant": null
+      }
+    },
+    {
+      "id": "S07",
+      "rule": "§8.3.2 (4)",
+      "title": "Selected interface declares a tenant",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0",
+          "tenant": "acme"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://agent.example.test/rpc",
+        "tenant": "acme"
+      }
+    },
+    {
+      "id": "S08",
+      "rule": "§8.3.2 (4)",
+      "title": "Tenant over HTTP+JSON",
+      "clientBindings": [
+        "HTTP+JSON"
+      ],
+      "interfaces": [
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest",
+          "version": "1.0",
+          "tenant": "acme"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "HTTP+JSON",
+        "url": "https://agent.example.test/rest",
+        "tenant": "acme"
+      }
+    },
+    {
+      "id": "S09",
+      "rule": "§8.3.2 (2), (4)",
+      "title": "Two JSON-RPC entries, each with its own tenant",
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/one",
+          "version": "1.0",
+          "tenant": "first"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/two",
+          "version": "1.0",
+          "tenant": "second"
+        }
+      ],
+      "expect": {
+        "outcome": "created",
+        "binding": "JSONRPC",
+        "url": "https://agent.example.test/one",
+        "tenant": "first"
+      }
+    },
+    {
+      "id": "S10",
+      "rule": "none (binding names are not specified as case-insensitive)",
+      "title": "Binding written in lower case (\"jsonrpc\")",
+      "observe": true,
+      "interfaces": [
+        {
+          "binding": "jsonrpc",
+          "url": "https://agent.example.test/rpc",
+          "version": "1.0"
+        }
+      ],
+      "expect": {}
+    },
+    {
+      "id": "S11",
+      "rule": "none (0.3 vs 1.0 is a client choice)",
+      "title": "Card lists a 0.3 entry before a 1.0 entry",
+      "observe": true,
+      "interfaces": [
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/v03",
+          "version": "0.3"
+        },
+        {
+          "binding": "JSONRPC",
+          "url": "https://agent.example.test/v10",
+          "version": "1.0"
+        }
+      ],
+      "expect": {}
+    },
+    {
+      "id": "S12",
+      "rule": "§8.3.2 (1)",
+      "title": "No interface the client supports",
+      "clientBindings": [
+        "JSONRPC"
+      ],
+      "interfaces": [
+        {
+          "binding": "HTTP+JSON",
+          "url": "https://agent.example.test/rest",
+          "version": "1.0"
+        }
+      ],
+      "expect": {
+        "outcome": "refused"
+      }
+    }
+  ]
+}

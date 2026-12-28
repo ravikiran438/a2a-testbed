@@ -57,16 +57,24 @@ def make_version_not_supported_contract(transport: Transport, agent_url: str) ->
             "params": probe.send_params("version negotiation probe", context_id=context_id),
         }
         headers = {**probe.headers(), VERSION_HEADER: _UNSUPPORTED_VERSION}
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(probe.rpc_url, json=req, headers=headers)
-        check_endpoint(probe.rpc_url, req["method"], resp.status_code, resp.text)
-        try:
-            body = resp.json()
-        except ValueError as exc:
-            raise AssertionError(
-                f"request with A2A-Version {_UNSUPPORTED_VERSION} returned non-JSON "
-                f"(status {resp.status_code}); expected a JSON-RPC error envelope"
-            ) from exc
+        if probe.is_rest:
+            body = await probe.call(
+                "send",
+                req["params"],
+                headers={VERSION_HEADER: _UNSUPPORTED_VERSION},
+                timeout=10.0,
+            )
+        else:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.post(probe.rpc_url, json=req, headers=headers)
+            check_endpoint(probe.rpc_url, req["method"], resp.status_code, resp.text)
+            try:
+                body = resp.json()
+            except ValueError as exc:
+                raise AssertionError(
+                    f"request with A2A-Version {_UNSUPPORTED_VERSION} returned non-JSON "
+                    f"(status {resp.status_code}); expected a JSON-RPC error envelope"
+                ) from exc
         if isinstance(body, dict) and "result" in body and body.get("error") is None:
             raise AssertionError(
                 f"agent processed a request for A2A-Version {_UNSUPPORTED_VERSION}; "

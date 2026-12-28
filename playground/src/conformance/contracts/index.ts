@@ -28,6 +28,7 @@ import {
   pushNotificationsCapabilityConsistency,
   streamingCapabilityConsistency,
 } from './capabilities';
+import { restContentType, restErrorInfo } from './http_json';
 import { iso8601Timestamps, jsonCamelCase } from './json_serialization';
 import {
   errorDataAtype,
@@ -155,4 +156,7 @@ export const ALL_CONTRACTS: Contract[] = [
   pushSetTaskNotFound,
   pushGetTaskNotFound,
   pushFiresOnCompletion,
+  // HTTP+JSON binding (§11); swept by the CLI
+  restErrorInfo,
+  restContentType,
 ];

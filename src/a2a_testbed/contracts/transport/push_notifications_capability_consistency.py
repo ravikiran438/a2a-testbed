@@ -51,16 +51,19 @@ def make_push_notifications_capability_consistency_contract(
                 url="https://example.invalid/webhook",
             ),
         }
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.post(probe.rpc_url, json=set_request, headers=probe.headers())
-        check_endpoint(probe.rpc_url, set_request["method"], resp.status_code, resp.text)
-        try:
-            body = json.loads(resp.text)
-        except json.JSONDecodeError:
-            raise AssertionError(
-                f"pushNotifications=false but set returned non-JSON "
-                f"(status {resp.status_code}); expected JSON-RPC error per §9.5"
-            )
+        if probe.is_rest:
+            body = await probe.call("push_set", set_request["params"], timeout=5.0)
+        else:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                resp = await client.post(probe.rpc_url, json=set_request, headers=probe.headers())
+            check_endpoint(probe.rpc_url, set_request["method"], resp.status_code, resp.text)
+            try:
+                body = json.loads(resp.text)
+            except json.JSONDecodeError:
+                raise AssertionError(
+                    f"pushNotifications=false but set returned non-JSON "
+                    f"(status {resp.status_code}); expected JSON-RPC error per §9.5"
+                )
         if "result" in body and body.get("error") is None:
             raise AssertionError(
                 "agent advertises pushNotifications=false but "

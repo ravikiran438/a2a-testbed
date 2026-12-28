@@ -95,6 +95,11 @@ class Transport(abc.ABC):
     #: AgentCard; see :mod:`a2a_testbed.transport.endpoint`).
     rpc_url_override: Optional[str] = None
 
+    #: Protocol binding a live sweep speaks: "JSONRPC" (§9) or
+    #: "HTTP+JSON" (§11). For HTTP+JSON, :meth:`rpc_url` is the base URL
+    #: the REST routes hang off.
+    binding: str = "JSONRPC"
+
     def rpc_url(self, agent_url: str) -> str:
         """Where to POST JSON-RPC calls for the agent at ``agent_url``."""
         return self.rpc_url_override or agent_url.rstrip("/") + self.rpc_endpoint_path()

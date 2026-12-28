@@ -1,0 +1,62 @@
+name: Client report card
+
+# Runs the SDK-neutral client cases (probes/client-cases.json) against A2A
+# client libraries and writes how each picks an interface, URL and tenant
+# from an AgentCard (A2A 1.0 §8.3.2) to the job summary.
+#
+# - pinned: the a2a-sdk version in uv.lock. Gates changes to the cases
+#   and the probe.
+# - latest: the newest a2a-sdk release, weekly and on demand. A failure
+#   here means a release changed how the client selects interfaces.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - probes/client-cases.json
+      - probes/python-a2a-client/**
+      - .github/workflows/client-report-card.yml
+  pull_request:
+    paths:
+      - probes/client-cases.json
+      - probes/python-a2a-client/**
+      - .github/workflows/client-report-card.yml
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: a2a-sdk (Python), ${{ matrix.sdk }}
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [pinned, latest]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Run the client cases
+        env:
+          SDK: ${{ matrix.sdk }}
+        run: |
+          if [ "$SDK" = latest ]; then
+            run=(uv run --no-project --with "a2a-sdk[http-server]" --with httpx python)
+          else
+            run=(uv run python)
+          fi
+          "${run[@]}" probes/python-a2a-client/run_probe.py \
+            --json client-report.json --markdown client-report.md
+          code=$?
+          cat client-report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: client-report-python-${{ matrix.sdk }}
+          path: client-report.*

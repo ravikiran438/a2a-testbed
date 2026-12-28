@@ -42,6 +42,7 @@ from a2a.server.events import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.routes.agent_card_routes import create_agent_card_routes
 from a2a.server.routes.jsonrpc_routes import create_jsonrpc_routes
+from a2a.server.routes.rest_routes import create_rest_routes
 from a2a.server.tasks import (
     BasePushNotificationSender,
     InMemoryPushNotificationConfigStore,
@@ -118,6 +119,7 @@ def _card(
     protocol_versions: tuple[str, ...],
     rpc_path: str = RPC_PATH,
     kind: str = "task",
+    binding: str = "JSONRPC",
 ) -> AgentCard:
     with_task = kind == "task"
     return AgentCard(
@@ -127,7 +129,7 @@ def _card(
         supported_interfaces=[
             AgentInterface(
                 url=base_url.rstrip("/") + rpc_path,
-                protocol_binding="JSONRPC",
+                protocol_binding=binding,
                 protocol_version=version,
             )
             for version in protocol_versions
@@ -181,6 +183,7 @@ def build_sdk_agent(
     *,
     rpc_path: str = RPC_PATH,
     kind: str = "task",
+    binding: str = "JSONRPC",
 ) -> Starlette:
     """A Starlette app serving an a2a-sdk agent in the given protocol version.
 
@@ -191,11 +194,18 @@ def build_sdk_agent(
     ``rpc_path`` only; every other path answers 404, so a client that
     ignores the card's endpoint fails instead of passing by accident.
     ``kind`` is one of :data:`KINDS`.
+
+    ``binding="HTTP+JSON"`` serves the SDK's REST routes (§11) under
+    ``rpc_path`` instead, for A2A 1.0 only, and advertises that interface.
     """
     if kind not in KINDS:
         raise ValueError(f"unknown oracle kind {kind!r}")
     versions = ("1.0", "0.3") if protocol_version == "dual" else (protocol_version,)
-    card = _card(base_url, versions, rpc_path, kind)
+    if binding not in ("JSONRPC", "HTTP+JSON"):
+        raise ValueError(f"unknown oracle binding {binding!r}")
+    if binding == "HTTP+JSON" and protocol_version != "1.0":
+        raise ValueError("the HTTP+JSON oracle serves A2A 1.0 only")
+    card = _card(base_url, versions, rpc_path, kind, binding)
     push_store = InMemoryPushNotificationConfigStore()
     handler = DefaultRequestHandler(
         agent_executor=EchoOverTimeExecutor() if kind == "task" else MessageReplyExecutor(),
@@ -205,7 +215,12 @@ def build_sdk_agent(
         push_sender=BasePushNotificationSender(httpx.AsyncClient(timeout=5.0), push_store),
     )
     legacy_only = protocol_version.startswith("0.")
-    routes = create_jsonrpc_routes(handler, rpc_path, enable_v0_3_compat=protocol_version != "1.0")
+    if binding == "HTTP+JSON":
+        routes = create_rest_routes(handler, path_prefix=rpc_path.rstrip("/"))
+    else:
+        routes = create_jsonrpc_routes(
+            handler, rpc_path, enable_v0_3_compat=protocol_version != "1.0"
+        )
     if legacy_only:
         card_json = card_to_v03_json(card)
 
@@ -214,7 +229,9 @@ def build_sdk_agent(
 
         routes.append(Route(CARD_PATH, legacy_card, methods=["GET"]))
     else:
-        routes.extend(create_agent_card_routes(_signed(card), card_url=CARD_PATH))
+        # First: the SDK's REST routes end in a catch-all /{tenant} mount
+        # that would otherwise swallow the well-known card path.
+        routes[:0] = create_agent_card_routes(_signed(card), card_url=CARD_PATH)
     return Starlette(routes=routes)
 
 

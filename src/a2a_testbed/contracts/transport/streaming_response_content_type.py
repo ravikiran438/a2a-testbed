@@ -15,7 +15,6 @@ Clause:  When ``capabilities.streaming`` is true, ``SendStreamingMessage``
 
 from __future__ import annotations
 
-import httpx
 
 from a2a_testbed.contracts.base import Contract, ContractCategory
 from a2a_testbed.contracts.transport._task_helpers import (
@@ -31,23 +30,7 @@ def make_streaming_response_content_type_contract(transport: Transport, agent_ur
         skip = streaming_skip_detail(probe.card)
         if skip:
             return skip
-        req = {
-            "jsonrpc": "2.0",
-            "id": "stream-ctype",
-            "method": probe.method("stream"),
-            "params": probe.send_params("count: 1 ctype-probe"),
-        }
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            async with client.stream(
-                "POST",
-                probe.rpc_url,
-                json=req,
-                headers=probe.headers(),
-            ) as resp:
-                ctype = resp.headers.get("content-type", "")
-                # Drain so the connection is reusable.
-                async for _ in resp.aiter_bytes():
-                    break
+        ctype, _ = await probe.open_stream("stream", probe.send_params("count: 1 ctype-probe"))
         assert "text/event-stream" in ctype.lower(), (
             f"{probe.method('stream')} MUST return text/event-stream content-type "
             f"per §3.1.2; got {ctype!r}"

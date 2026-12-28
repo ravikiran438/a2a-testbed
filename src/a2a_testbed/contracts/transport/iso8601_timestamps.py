@@ -64,14 +64,17 @@ def make_iso8601_timestamps_contract(transport: Transport, agent_url: str) -> Co
         )
         probe = await AgentProbe.create(transport, agent_url)
         payload = transport.encode_request(wire, protocol_version=probe.dialect.value)
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.post(rpc_url, json=payload, headers=probe.headers())
-        # Even error responses ship JSON-RPC envelopes; we walk the body
-        # regardless of status code to catch error.data timestamps.
-        try:
-            body = json.loads(resp.text)
-        except json.JSONDecodeError:
-            return  # not JSON; nothing to validate
+        if probe.is_rest:
+            body = await probe.call("send", payload.get("params"), timeout=5.0)
+        else:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                resp = await client.post(rpc_url, json=payload, headers=probe.headers())
+            # Even error responses ship JSON-RPC envelopes; we walk the body
+            # regardless of status code to catch error.data timestamps.
+            try:
+                body = json.loads(resp.text)
+            except json.JSONDecodeError:
+                return  # not JSON; nothing to validate
 
         offenders: list[str] = []
         for path, value in _walk_strings(body):

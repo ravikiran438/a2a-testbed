@@ -30,6 +30,10 @@ from a2a_testbed.transport import Transport
 from a2a_testbed.transport import dialect as d
 from a2a_testbed.transport.dialect import Dialect
 
+#: AgentInterface.protocolBinding values (§4.4.6).
+JSONRPC = "JSONRPC"
+HTTP_JSON = "HTTP+JSON"
+
 # ---------------------------------------------------------------------------
 # AgentProbe: dialect-aware client for one agent under test
 # ---------------------------------------------------------------------------
@@ -49,6 +53,8 @@ class AgentProbe:
     card: dict[str, Any] = field(default_factory=dict)
     card_v1: dict[str, Any] = field(default_factory=dict)
     dialect: Dialect = d.CURRENT
+    #: Over HTTP+JSON: status, contentType and raw body of the last call.
+    last_http: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     async def create(cls, transport: Transport, agent_url: str) -> AgentProbe:
@@ -69,6 +75,11 @@ class AgentProbe:
     @property
     def is_legacy(self) -> bool:
         return self.dialect is Dialect.V0_3
+
+    @property
+    def is_rest(self) -> bool:
+        """Swept over the HTTP+JSON binding (§11) rather than JSON-RPC."""
+        return self.transport.binding == HTTP_JSON
 
     def headers(self) -> dict[str, str]:
         return {"content-type": "application/json", **d.request_headers(self.dialect)}
@@ -106,15 +117,32 @@ class AgentProbe:
         *,
         request_id: Optional[str] = None,
         timeout: float = 10.0,
+        headers: Optional[dict[str, str]] = None,
     ) -> dict[str, Any]:
-        """Call ``op`` and return the parsed JSON-RPC envelope ({} if not JSON)."""
+        """Call ``op`` and return the parsed JSON-RPC envelope ({} if not JSON).
+
+        Over HTTP+JSON the REST response is returned in the same shape
+        (see :mod:`._rest`). ``headers`` adds to or replaces the
+        dialect's headers (e.g. a different ``A2A-Version``).
+        """
+        merged = {**d.request_headers(self.dialect), **(headers or {})}
+        if self.is_rest:
+            from a2a_testbed.contracts.transport import _rest
+
+            try:
+                envelope, self.last_http = await _rest.rest_call(
+                    self.rpc_url, op, params, headers=merged, timeout=timeout
+                )
+            except _rest.RouteMissing as exc:
+                raise EndpointMissing(str(exc)) from exc
+            return envelope
         return await call_method(
             self.transport,
             self.agent_url,
             self.method(op),
             params,
             request_id=request_id,
-            headers=d.request_headers(self.dialect),
+            headers=merged,
             timeout=timeout,
         )
 
@@ -139,6 +167,19 @@ class AgentProbe:
         max_events: int = 50,
     ) -> list[dict[str, Any]]:
         """Raw parsed SSE ``data:`` payloads, before any unwrapping."""
+        if self.is_rest:
+            from a2a_testbed.contracts.transport import _rest
+
+            return await _rest.rest_stream_frames(
+                self.rpc_url,
+                op,
+                params,
+                timeout=timeout,
+                max_events=max_events,
+                headers=d.request_headers(self.dialect),
+                sse_error=SseFormatError,
+                parse_block=_parse_sse_block,
+            )
         return await stream_sse_events(
             self.transport,
             self.agent_url,
@@ -148,6 +189,54 @@ class AgentProbe:
             max_events=max_events,
             headers=d.request_headers(self.dialect),
         )
+
+    async def open_stream(
+        self, op: str, params: Any, *, timeout: float = 10.0
+    ) -> tuple[str, bytes]:
+        """Open a streaming call and return (Content-Type, body start).
+
+        An SSE answer gives its first chunk; any other answer gives the
+        whole body, which over HTTP+JSON is rewritten as an envelope so
+        ``error_code`` reads the A2A code as on JSON-RPC.
+        """
+        headers = d.request_headers(self.dialect)
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            if self.is_rest:
+                from a2a_testbed.contracts.transport import _rest
+
+                _, url, body, query = _rest.build_request(self.rpc_url, op, params)
+                for verb in _rest._subscribe_methods(op):
+                    async with client.stream(
+                        verb,
+                        url,
+                        params=query or None,
+                        content=None if verb == "GET" or body is None else json.dumps(body),
+                        headers=_rest.request_headers(headers, stream=True),
+                    ) as resp:
+                        ctype = resp.headers.get("content-type", "")
+                        if "text/event-stream" in ctype.lower():
+                            async for chunk in resp.aiter_bytes():
+                                return ctype, chunk
+                            return ctype, b""
+                        text = (await resp.aread()).decode("utf-8", "replace")
+                        if resp.status_code == 405 and verb == "POST" and op == "subscribe":
+                            continue
+                        envelope = _rest.to_envelope(op, resp.status_code, text)
+                        return ctype, json.dumps(envelope).encode()
+                return "", b""
+            req = {
+                "jsonrpc": "2.0",
+                "id": "stream-" + uuid.uuid4().hex[:8],
+                "method": self.method(op),
+                "params": params,
+            }
+            async with client.stream(
+                "POST", self.rpc_url, json=req, headers={**self.headers(), **headers}
+            ) as resp:
+                ctype = resp.headers.get("content-type", "")
+                async for chunk in resp.aiter_bytes():
+                    return ctype, chunk
+                return ctype, b""
 
     async def send_for_task(
         self,

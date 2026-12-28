@@ -5,7 +5,7 @@ Two checks, one tool:
 | Check | Needs | Catches |
 |---|---|---|
 | `lint-card <file>` | the AgentCard JSON only | malformed cards: missing fields, duplicate skill ids, non-HTTPS URLs, bad version strings, signatures that don't verify… (16 card contracts) |
-| `conformance <url>` | a running agent | everything above plus the wire: version negotiation, JSON-RPC envelopes, error codes, tasks, streaming, subscribe, push (63 contracts) |
+| `conformance <url>` | a running agent | everything above plus the wire: version negotiation, JSON-RPC envelopes, error codes, tasks, streaming, subscribe, push, over JSON-RPC or HTTP+JSON (65 contracts) |
 
 Both cite the A2A spec section for every row and share contract ids, so a
 finding reads the same whether it came from the lint job or the live sweep.
@@ -80,8 +80,13 @@ fired".
 | `strict` | `false` | Soft-pass deviations (right behavior, wrong error code) fail too. |
 | `protocol-version` | card's | Probe as `1.0` or `0.3`. |
 | `push-receiver` | `auto` | `auto`, `local`, `hosted`, `off`, or a receiver URL. |
-| `rpc-url` | from the card | JSON-RPC endpoint to probe. See [Which endpoint is probed](#which-endpoint-is-probed). |
+| `binding` | `auto` | `auto`, `jsonrpc` or `http-json`. See [HTTP+JSON agents](#httpjson-agents). |
+| `rpc-url` | from the card | JSON-RPC endpoint (or HTTP+JSON base URL) to probe. See [Which endpoint is probed](#which-endpoint-is-probed). |
 | `card-jwks` | | Trusted public keys for AgentCard signatures: a JWKS file, an https URL, or the JWKS JSON. Without it, a signature is verified only when its header names a `jku`. |
+| `tck` | `false` | Also run the official A2A TCK against `url`. See [Official suites](#official-suites-in-the-same-job). |
+| `tck-ref` / `tck-level` / `tck-python` | `main` / `must` / `3.15` | Which TCK commit, requirement level and Python to use. |
+| `mcp-url` | | Also run the official MCP conformance suite against this MCP server. |
+| `mcp-conformance-version` / `mcp-expected-failures` | `0.2.0` / | Suite version, and its own baseline file. |
 | `timeout` | `45` | Seconds per contract before it counts as an error. |
 | `retries` | `1` | Re-runs for a contract whose agent did not answer. |
 | `fail-on-errors` | `true` | Fail on exit 3 (agent did not answer some checks). `false` tolerates a flaky preview. |
@@ -109,6 +114,40 @@ page.
 A row's result is one of `pass`, `warn` (passed with a deviation), `skip`
 (rule does not apply, e.g. capability not advertised), `fail`, `error`
 (no answer), or `accepted` (failing, but listed in the baseline).
+
+## Official suites in the same job
+
+The Action can also run the two official conformance suites, so one CI
+check covers your agent's A2A behavior and its MCP server. Both are off
+by default, and their verdicts are their own: a2a-testbed's baseline
+does not apply to them.
+
+```yaml
+- uses: ravikiran438/a2a-testbed@v0
+  with:
+    url: https://agent.example.com
+    tck: true                                  # A2A TCK against url
+    mcp-url: https://agent.example.com/mcp     # MCP conformance suite
+```
+
+- **`tck: true`** fetches the [A2A TCK](https://github.com/a2aproject/a2a-tck)
+  at `tck-ref` (default `main`), installs it on Python `tck-python`
+  (3.15; the TCK needs 3.15 or newer) and runs it against `url` at
+  `tck-level` (default `must`). Its reports (`compatibility.json`, its
+  HTML reports and `junitreport.xml`) land in `report-dir/tck`, the job
+  summary gets its MUST compatibility and any failed requirements, and a
+  failed MUST requirement fails the step. Pin `tck-ref` to a commit for
+  reproducible runs.
+- **`mcp-url`** runs [`@modelcontextprotocol/conformance`](https://github.com/modelcontextprotocol/conformance)
+  (`mcp-conformance-version`, default 0.2.0) against that MCP server. Its
+  per-scenario `checks.json` files land in `report-dir/mcp`, a JUnit
+  version in `report-dir/mcp.xml`, and the failed checks in the job
+  summary. A failed check fails the step; `mcp-expected-failures` passes
+  the suite's own baseline file. `mcp-url` can be used on its own, without
+  `url` or `card`.
+
+Exit codes combine as for the sweep: any failure is 1, a suite that
+could not be fetched or wrote no results is 2.
 
 ## Badge
 
@@ -246,6 +285,36 @@ The table header prints the choice, e.g.
 A URL that answers 404 or 405 without a JSON-RPC envelope fails every
 check that calls it with `no JSON-RPC endpoint at ...`, rather than
 counting as the agent refusing an operation.
+
+## HTTP+JSON agents
+
+A2A 1.0 agents can serve the HTTP+JSON binding (§11) instead of, or as
+well as, JSON-RPC. `--binding` (Action input `binding`) picks which one a
+sweep speaks:
+
+- **`auto`** (default): JSON-RPC when the card lists a `JSONRPC`
+  interface, otherwise HTTP+JSON when it lists an `HTTP+JSON` one.
+- **`jsonrpc`** or **`http-json`**: that binding, for an agent that
+  offers both.
+
+Over HTTP+JSON the interface `url` is the base of the REST routes
+(`POST {url}/message:send`, `GET {url}/tasks/{id}`, ...), chosen and
+overridden (`--rpc-url`) exactly as above; the header prints
+`HTTP+JSON base URL: ...` and `results.json` records `"binding":
+"HTTP+JSON"`. The same contracts run, with three differences:
+
+- **JSON-RPC rules skip**: envelopes, ids, `-32601` for unknown methods,
+  `error.data` types and the version's method names (9 contracts).
+- **Two HTTP+JSON rules run**: `transport.rest_error_info` (errors are
+  `google.rpc.Status` with an `ErrorInfo` detail naming the A2A error, at
+  the §5.4 HTTP status) and `transport.rest_content_type` (responses use
+  `application/a2a+json`, SHOULD).
+- **Error codes are read from `ErrorInfo.reason`** and compared as their
+  A2A codes, so `TASK_NOT_FOUND` satisfies the same task-not-found checks
+  as `-32001` does on JSON-RPC.
+
+HTTP+JSON sweeps cover A2A 1.0 agents. The browser validator on the
+website sweeps JSON-RPC only.
 
 ## Push receivers
 

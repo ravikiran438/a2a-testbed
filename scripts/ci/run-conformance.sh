@@ -10,8 +10,9 @@ url="${INPUT_URL:-}"
 card="${INPUT_CARD:-}"
 out="${GITHUB_OUTPUT:-/dev/null}"
 
-if [ -z "$url" ] && [ -z "$card" ]; then
-  echo "::error::a2a-testbed action: set 'url' (live sweep), 'card' (AgentCard lint), or both"
+mcp_url="${INPUT_MCP_URL:-}"
+if [ -z "$url" ] && [ -z "$card" ] && [ -z "$mcp_url" ]; then
+  echo "::error::a2a-testbed action: set 'url' (live sweep), 'card' (AgentCard lint), 'mcp-url', or several"
   echo "exit-code=2" >> "$out"
   exit 0
 fi
@@ -82,13 +83,73 @@ if [ -n "$url" ]; then
   [ -n "$category" ] && cat_args=(--sarif-category "$category/sweep")
   [ -n "${INPUT_RPC_URL:-}" ] && cat_args+=(--rpc-url "$INPUT_RPC_URL")
   "${tool[@]}" conformance "$url" ${common[@]+"${common[@]}"} ${cat_args[@]+"${cat_args[@]}"} \
-    --push-receiver "${INPUT_PUSH_RECEIVER:-auto}" \
+    --push-receiver "${INPUT_PUSH_RECEIVER:-auto}" --binding "${INPUT_BINDING:-auto}" \
     --timeout "${INPUT_TIMEOUT:-45}" --retries "${INPUT_RETRIES:-1}" \
     --sarif-location "$location" \
     -o "$report_dir/results.json" -o "$report_dir/results.sarif" \
     -o "$report_dir/results.xml" -o "$report_dir/summary.md" \
     -o "$report_dir/results.badge.json"
   record $? "$report_dir/results.json"
+  echo "::endgroup::"
+fi
+
+summary_file="${GITHUB_STEP_SUMMARY:-/dev/null}"
+stages="${ACTION_PATH:-.}/scripts/ci/external_stages.py"
+
+# Optional: the official A2A TCK against the same agent. Its verdicts are
+# its own (MUST failures fail the step); a2a-testbed's baseline does not
+# apply to them.
+if [ "${INPUT_TCK:-false}" = "true" ]; then
+  if [ -z "$url" ]; then
+    echo "::error::tck: true needs 'url' (the agent to test)"
+    codes+=(2)
+  else
+    ref="${INPUT_TCK_REF:-main}"
+    echo "::group::A2A TCK (a2aproject/a2a-tck@$ref) against $url"
+    tck_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/a2a-tck.XXXXXX")"
+    if git init -q "$tck_dir" \
+      && git -C "$tck_dir" fetch -q --depth 1 https://github.com/a2aproject/a2a-tck.git "$ref" \
+      && git -C "$tck_dir" checkout -q FETCH_HEAD \
+      && uv venv -q --python "${INPUT_TCK_PYTHON:-3.15}" "$tck_dir/.venv" \
+      && uv pip install -q --python "$tck_dir/.venv/bin/python" -e "$tck_dir"; then
+      tck_args=(--sut-host "$url")
+      [ -n "${INPUT_TCK_LEVEL:-must}" ] && tck_args+=(--level "${INPUT_TCK_LEVEL:-must}")
+      (cd "$tck_dir" && .venv/bin/python run_tck.py "${tck_args[@]}")
+      tck_code=$?
+      mkdir -p "$report_dir/tck"
+      cp "$tck_dir"/reports/* "$report_dir/tck/" 2>/dev/null
+      if [ -s "$report_dir/tck/junitreport.xml" ]; then
+        [ "$tck_code" != 0 ] && tck_code=1
+      else
+        echo "::error::the A2A TCK wrote no report (exit $tck_code)"
+        tck_code=2
+      fi
+      python3 "$stages" tck "$report_dir/tck" >> "$summary_file"
+      codes+=("$tck_code")
+    else
+      echo "::error::could not fetch or install the A2A TCK at ref $ref"
+      codes+=(2)
+    fi
+    echo "::endgroup::"
+  fi
+fi
+
+# Optional: the official MCP conformance suite against an MCP server.
+if [ -n "$mcp_url" ]; then
+  version="${INPUT_MCP_CONFORMANCE_VERSION:-0.2.0}"
+  echo "::group::MCP conformance (@modelcontextprotocol/conformance@$version) against $mcp_url"
+  mcp_args=(server --url "$mcp_url" -o "$report_dir/mcp")
+  [ -n "${INPUT_MCP_EXPECTED_FAILURES:-}" ] && mcp_args+=(--expected-failures "$INPUT_MCP_EXPECTED_FAILURES")
+  npx --yes "@modelcontextprotocol/conformance@$version" "${mcp_args[@]}"
+  mcp_code=$?
+  python3 "$stages" mcp "$report_dir/mcp" "$report_dir/mcp.xml" >> "$summary_file"
+  if [ ! -d "$report_dir/mcp" ]; then
+    echo "::error::the MCP conformance suite wrote no results (exit $mcp_code)"
+    mcp_code=2
+  elif [ "$mcp_code" != 0 ]; then
+    mcp_code=1
+  fi
+  codes+=("$mcp_code")
   echo "::endgroup::"
 fi
 

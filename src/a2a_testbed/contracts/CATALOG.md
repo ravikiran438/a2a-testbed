@@ -26,8 +26,8 @@ semantics.
 ## Coverage
 
 A full sweep of the A2A spec produced ~81 testable conformance
-requirements across 13 categories. The current bundle covers **66**:
-63 transport contracts spanning AgentCard discovery + structure,
+requirements across 13 categories. The current bundle covers **68**:
+65 transport contracts spanning AgentCard discovery + structure,
 extension declarations, signatures, versioning and version
 negotiation, transport-level
 security, JSON serialization, JSON-RPC envelope/error semantics,
@@ -251,6 +251,19 @@ reachable.
 | `transport.push_set_task_not_found` | §3.1.7 + §9.5 | set on unknown taskId returns -32001 |
 | `transport.push_get_task_not_found` | §3.1.8 + §9.5 | get on unknown taskId returns -32001 |
 | `transport.push_fires_on_completion` | §3.5 | agent POSTs the Task to the registered URL on completion |
+
+### HTTP+JSON binding
+
+Run when a sweep speaks HTTP+JSON (`--binding`, or `auto` with a card
+that offers only an `HTTP+JSON` interface); skipped for JSON-RPC sweeps.
+Over HTTP+JSON the nine JSON-RPC rules (envelope, version field, id
+echo, result-xor-error, error code range, method not found, streaming
+framing, `error.data` types, advertised method names) skip instead.
+
+| Contract id | Spec section | Notes |
+|---|---|---|
+| `transport.rest_error_info` | §11.6, §5.4 | `GET /tasks/{unknown}` answers 404 with a `google.rpc.Status` body whose `error.code` equals the HTTP status and whose `details` hold a `google.rpc.ErrorInfo` (reason `TASK_NOT_FOUND`, domain `a2a-protocol.org`) |
+| `transport.rest_content_type` | §11.1 | Responses use `application/a2a+json` (SHOULD; plain `application/json` is a deviation, non-JSON fails) |
 
 ### Network contracts (original to a2a-testbed)
 

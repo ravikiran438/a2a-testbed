@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 
-import httpx
 
 from a2a_testbed.contracts.base import Contract, ContractCategory
 from a2a_testbed.contracts.transport._task_helpers import (
@@ -47,24 +46,7 @@ def make_subscribe_returns_stream_contract(transport: Transport, agent_url: str)
                 "skipped — task was already terminal when the send returned "
                 "(agent ignored the non-blocking request); nothing to subscribe to"
             )
-        req = {
-            "jsonrpc": "2.0",
-            "id": "resub-ctype",
-            "method": probe.method("subscribe"),
-            "params": {"id": seed["id"]},
-        }
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            async with client.stream(
-                "POST",
-                probe.rpc_url,
-                json=req,
-                headers=probe.headers(),
-            ) as resp:
-                ctype = resp.headers.get("content-type", "")
-                body = b""
-                async for chunk in resp.aiter_bytes():
-                    body += chunk
-                    break
+        ctype, body = await probe.open_stream("subscribe", {"id": seed["id"]})
         if "text/event-stream" in ctype.lower():
             return None
         try:
