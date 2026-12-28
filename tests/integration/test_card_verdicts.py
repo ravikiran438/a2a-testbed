@@ -14,9 +14,13 @@ from pathlib import Path
 import pytest
 
 from a2a_testbed.conformance.sweep import CARD_CONTRACT_IDS, run_card_lint
+from a2a_testbed.contracts.transport.card_signature import CARD_JWKS_ENV
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "card_verdicts.json"
-CASES = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+DATA = json.loads(FIXTURE.read_text(encoding="utf-8"))
+CASES = DATA["cases"]
+# Public keys for the signed cases (tests/fixtures/make_signed_card_cases.py).
+TRUSTED_JWKS = json.dumps(DATA["trustedJwks"])
 
 
 def test_every_case_covers_every_card_contract():
@@ -26,7 +30,8 @@ def test_every_case_covers_every_card_contract():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["id"])
-async def test_cli_verdicts_match_the_shared_file(case, tmp_path):
+async def test_cli_verdicts_match_the_shared_file(case, tmp_path, monkeypatch):
+    monkeypatch.setenv(CARD_JWKS_ENV, TRUSTED_JWKS)
     path = tmp_path / "card.json"
     path.write_text(json.dumps(case["card"]), encoding="utf-8")
     report = await run_card_lint(path)

@@ -4,8 +4,8 @@ Two checks, one tool:
 
 | Check | Needs | Catches |
 |---|---|---|
-| `lint-card <file>` | the AgentCard JSON only | malformed cards: missing fields, duplicate skill ids, non-HTTPS URLs, bad version strings… (15 card contracts) |
-| `conformance <url>` | a running agent | everything above plus the wire: version negotiation, JSON-RPC envelopes, error codes, tasks, streaming, subscribe, push (62 contracts) |
+| `lint-card <file>` | the AgentCard JSON only | malformed cards: missing fields, duplicate skill ids, non-HTTPS URLs, bad version strings, signatures that don't verify… (16 card contracts) |
+| `conformance <url>` | a running agent | everything above plus the wire: version negotiation, JSON-RPC envelopes, error codes, tasks, streaming, subscribe, push (63 contracts) |
 
 Both cite the A2A spec section for every row and share contract ids, so a
 finding reads the same whether it came from the lint job or the live sweep.

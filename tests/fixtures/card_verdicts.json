@@ -51,7 +51,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -97,7 +98,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "skip",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -149,7 +151,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -193,7 +196,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -240,7 +244,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -290,7 +295,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -351,7 +357,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -401,7 +408,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -454,7 +462,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "fail",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -507,7 +516,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "fail",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -560,7 +570,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -613,7 +624,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -669,7 +681,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -723,7 +736,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -781,7 +795,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -842,7 +857,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -900,7 +916,8 @@
         "transport.signatures_well_formed": "fail",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "fail"
       }
     },
     {
@@ -953,7 +970,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "fail",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -1015,7 +1033,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -1058,7 +1077,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -1104,7 +1124,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -1155,7 +1176,8 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     },
     {
@@ -1208,8 +1230,702 @@
         "transport.signatures_well_formed": "pass",
         "transport.agent_card_protocol_version_format": "pass",
         "transport.agent_card_https_urls": "pass",
-        "transport.agent_card_security_schemes": "pass"
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
+      }
+    },
+    {
+      "id": "signed_es256",
+      "title": "ES256 signature over the §8.4.1 payload",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJlYy0xIn0",
+            "signature": "CWrgBEpztIIpFYSOpKSJhNlQpxrFVj0KNteW20oGTXx5tn0AMzTvsZBW5Lj4TxtEXz099HiwdSYrNAOZgFuyfg"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "pass"
+      }
+    },
+    {
+      "id": "signed_eddsa",
+      "title": "Ed25519 signature",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpPU0UiLCJraWQiOiJlZC0xIn0",
+            "signature": "4yQVV_ExAUQSEDMzIqhBdnjESgd8rw6jVUPLrvZkKcHnEHEDqiefnU5Fn79DHwXv5VGzvJ9RK7OJHX-HrRc-CA"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "pass"
+      }
+    },
+    {
+      "id": "signed_ps256",
+      "title": "RSA-PSS signature",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJQUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJyc2EtMSJ9",
+            "signature": "6Q6E6svDnjVLdJJYKtRaYXJQWaYUjY2jz22JDNWgPWgFzvkmpafWIYqsDS-snG944e0N338lTnhg3xZyjsOHBM8oe-IbVRDIFSiS0pM4n4jMrf9YerlYmAqnu-8AMHfK25PwuoBD918HkQPF3sACeCMfV5QpksQwtEKzN84f_ifrP3kiRnYFlQZoMb2367erOsJbI-C9QmYlx4Q7gFcfbjUQpnM-7rpp1s8ZrcE4hobv_S--2IkZuLBvVXk1GNifSa6qmPzaPGnOql6GnRI6D5if0HatY93DPjqlEtESOcQct8-N145ZzEcP3GCGdXhv9823aJNf7w7EzHl04Wsvyw"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "pass"
+      }
+    },
+    {
+      "id": "signed_tampered",
+      "title": "card changed after signing",
+      "card": {
+        "name": "Someone else",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJlYy0xIn0",
+            "signature": "c3bZCitbJaFrgC7_pj6ZrwKxToGQ1No5kt2GAnYqd7z80k96KKf1dzXBTsaVUjiOMTrKkfs8QaYSr4kedI6tlA"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "fail"
+      }
+    },
+    {
+      "id": "signed_key_rotation",
+      "title": "one stale signature, one valid one",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJlYy0xIn0",
+            "signature": "arQsiIZ9jRL0lZNxJ4uQjLyK5Quce4t9NGSYDXTdnZ_nc5GKyz6JbTqXhGC4bAsRpY9SSiMAH47tfiGyr-QevQ"
+          },
+          {
+            "protected": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpPU0UiLCJraWQiOiJlZC0xIn0",
+            "signature": "4yQVV_ExAUQSEDMzIqhBdnjESgd8rw6jVUPLrvZkKcHnEHEDqiefnU5Fn79DHwXv5VGzvJ9RK7OJHX-HrRc-CA"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "pass"
+      }
+    },
+    {
+      "id": "signed_then_fields_added",
+      "title": "0.3 top-level fields added after signing, as a dual-version a2a-sdk server does",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJlYy0xIn0",
+            "signature": "Ug8jYuBehUfLAvFZK-2Y_w0_Oo_LKpsj3QgoDz4SNDwUlOtaRu3s74LtDuZ-PkWJUsNjZ3j7DKseiFJRCYKmjQ"
+          }
+        ],
+        "url": "https://agent.example.com/a2a",
+        "preferredTransport": "JSONRPC",
+        "protocolVersion": "0.3.0"
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "warn"
+      }
+    },
+    {
+      "id": "signed_sdk_form",
+      "title": "signed over the a2a-sdk form, which drops an empty REQUIRED field",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJlYy0xIn0",
+            "signature": "gOVo7o1pLDMAoJDyK8tyLemfu04UDHHWEZ-oY8Gq8cQF58ElyJ99RWr5Djg5uspVmoVzLDSvRrNfg_lq8GUvBw"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "fail",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "warn"
+      }
+    },
+    {
+      "id": "signed_typ_jwt",
+      "title": "protected header typ is \"JWT\", not \"JOSE\"",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImVjLTEifQ",
+            "signature": "q5-ZfIBoidZLXOElfvlTmAAIN0v9jJg5b_bfI1t-ZHDyXgSKKnOo8T35UeySjpi0FGr2HRMQ5NVZDA5cllFguA"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "warn"
+      }
+    },
+    {
+      "id": "signed_hs256",
+      "title": "HS256: a shared secret can't verify a public card",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJobWFjIn0",
+            "signature": "95-vkjjtQ7LV9d0rjjF3xo-qIR9vzK5Cyxs44tAYmCg"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "fail"
+      }
+    },
+    {
+      "id": "signed_missing_kid",
+      "title": "protected header without kid",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UifQ",
+            "signature": "pPTZDxwyVoRHt6B2n-Wp4Cr6NeSw-CgWRcJckXLoN-AaFr9IiYoCrlv1BV0CTgTY5uPWvAusb0fndA251TIqWw"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "fail"
+      }
+    },
+    {
+      "id": "signed_unknown_kid",
+      "title": "kid not in the trusted keys and no jku",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "protected": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJlbHNld2hlcmUifQ",
+            "signature": "ZnbOWLCxBdwQnNeyPGssq4vwe4HRfnT_5JbN6_JwhLealX8D5VNqf1hhdm1SrNT3lzxPOaoV9wTmA9X7yzgYuA"
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass",
+        "transport.agent_card_signature_verifies": "skip"
       }
     }
-  ]
+  ],
+  "trustedJwks": {
+    "keys": [
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "pvb7u18sSaqIDptzXHp6L_n6FAMuVcWdS4NECDHircE",
+        "y": "COV7ZCz7mKEKb6L52MqPSWIhgbtswPeFF4cgsHHaw24",
+        "kid": "ec-1"
+      },
+      {
+        "x": "j1mlrB-pJgXm5od0S7htyCkISmJi4mhYtnQSBHgdugY",
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "ed-1"
+      },
+      {
+        "kty": "RSA",
+        "key_ops": [
+          "verify"
+        ],
+        "n": "6zvahBNsj9cLuXf0TOmUqDv-wRhhINB6jN5octXQmdckr60NylWbtSjbwGdzgl8ZCUjwEHydCeb8M41QYSkUaw5yvahT_Wrk0krL-22IEKgFehrJ509jUcYhPm1SoJsVBFs7PgUDa4RQwmiISYOmwjr_pePxK8XJeFrlfPdqA448uIaQM0hdNSfv-qsluOgoko3EEiUJW7O_DTNJUh203i432tlKM67LG5Z3qowsVc9KpS3lqTtl3MITHo3qTvlc1Je-3Bzjbgbwh1ALNtlikS4jqf5mJRy8ZVL3haq5VMZItUl0yK3TUvM-LckT9YO3cxN1mj4kp7nevMFvqd69_Q",
+        "e": "AQAB",
+        "kid": "rsa-1"
+      }
+    ]
+  }
 }

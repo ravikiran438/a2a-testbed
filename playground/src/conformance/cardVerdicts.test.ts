@@ -4,8 +4,9 @@
 // one side only fails one of the two tests, so they cannot drift apart.
 
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { clearAllSweepCaches } from './cache';
+import { setTrustedCardJwks } from './cardSignature';
 import { ALL_CONTRACTS } from './contracts';
 
 interface VerdictCase {
@@ -16,7 +17,13 @@ interface VerdictCase {
 }
 
 const FIXTURE = new URL('../../../tests/fixtures/card_verdicts.json', import.meta.url);
-const CASES: VerdictCase[] = JSON.parse(readFileSync(FIXTURE, 'utf-8')).cases;
+const DATA = JSON.parse(readFileSync(FIXTURE, 'utf-8'));
+const CASES: VerdictCase[] = DATA.cases;
+
+// Public keys for the signed cases (tests/fixtures/make_signed_card_cases.py),
+// the browser's --card-jwks.
+beforeAll(() => setTrustedCardJwks(DATA.trustedJwks));
+afterAll(() => setTrustedCardJwks(null));
 
 // The CLI lints a card file by serving it from a loopback address.
 const AGENT_URL = 'http://127.0.0.1:9';

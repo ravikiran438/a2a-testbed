@@ -47,6 +47,14 @@ inputs:
       host (e.g. a preview whose card still points at production).
     required: false
     default: ""
+  card-jwks:
+    description: >-
+      Trusted public keys for verifying AgentCard signatures (A2A 1.0 §8.4):
+      a JWKS file in the repository, an https URL, or the JWKS JSON. Without
+      it, a signature is verified only when its header names a jku; an
+      unsigned card skips the check.
+    required: false
+    default: ""
   timeout:
     description: Seconds one contract may take before it counts as an error.
     required: false
@@ -119,6 +127,7 @@ runs:
         INPUT_PROTOCOL_VERSION: ${{ inputs.protocol-version }}
         INPUT_PUSH_RECEIVER: ${{ inputs.push-receiver }}
         INPUT_RPC_URL: ${{ inputs.rpc-url }}
+        A2A_TESTBED_CARD_JWKS: ${{ inputs.card-jwks }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}
         INPUT_RETRIES: ${{ inputs.retries }}
         INPUT_FAIL_ON_ERRORS: ${{ inputs.fail-on-errors }}

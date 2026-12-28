@@ -46,6 +46,7 @@ CARD_CONTRACT_IDS: tuple[str, ...] = (
     "transport.extensions_uri_absolute",
     "transport.extensions_uri_unique",
     "transport.signatures_well_formed",
+    "transport.agent_card_signature_verifies",
     "transport.agent_card_protocol_version_format",
     "transport.agent_card_https_urls",
     "transport.agent_card_security_schemes",

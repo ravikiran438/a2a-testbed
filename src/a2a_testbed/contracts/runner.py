@@ -142,6 +142,9 @@ from a2a_testbed.contracts.transport.send_message_required_fields import (
 from a2a_testbed.contracts.transport.send_message_result_shape import (
     make_send_message_result_shape_contract,
 )
+from a2a_testbed.contracts.transport.agent_card_signature_verifies import (
+    make_agent_card_signature_verifies_contract,
+)
 from a2a_testbed.contracts.transport.signatures_well_formed import (
     make_signatures_well_formed_contract,
 )
@@ -247,6 +250,7 @@ def transport_contracts(transport: Transport, agent_url: str) -> list[Contract]:
         make_extensions_uri_unique_contract(transport, agent_url),
         # Signatures (§4.4 + §13)
         make_signatures_well_formed_contract(transport, agent_url),
+        make_agent_card_signature_verifies_contract(transport, agent_url),
         # Versioning (§3.6)
         make_agent_card_protocol_version_format_contract(transport, agent_url),
         # Version negotiation (§3.6.2, §9.1)

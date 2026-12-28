@@ -11,6 +11,7 @@ import {
   agentCardProtocolVersionFormat,
   agentCardRequiredFields,
   agentCardSecuritySchemes,
+  agentCardSignatureVerifies,
   agentCardSkillAttributes,
   agentCardSkillIdUnique,
   agentCardSupportedInterfaces,
@@ -91,6 +92,7 @@ export const ALL_CONTRACTS: Contract[] = [
   extensionsUriUnique,
   // Signatures (§4.4 + §13)
   signaturesWellFormed,
+  agentCardSignatureVerifies,
   // Versioning (§3.6)
   agentCardProtocolVersionFormat,
   // Version negotiation (§3.6.2, §9.1)

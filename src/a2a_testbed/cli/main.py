@@ -1083,6 +1083,22 @@ def _check_format(fmt: str) -> str:
     return fmt
 
 
+_CARD_JWKS_HELP = (
+    "Trusted public keys for AgentCard signatures (§8.4.3): a JWKS file, an "
+    "https URL, or the JWKS JSON. Without it, a signature is verified only "
+    "when its header names a jku."
+)
+
+
+def _use_card_jwks(card_jwks: str | None) -> None:
+    if card_jwks:
+        import os
+
+        from a2a_testbed.contracts.transport.card_signature import CARD_JWKS_ENV
+
+        os.environ[CARD_JWKS_ENV] = card_jwks
+
+
 @app.command(name="conformance")
 def conformance_cmd(
     agent_url: str = typer.Argument(
@@ -1139,6 +1155,7 @@ def conformance_cmd(
             "a URL serving POST /webhook/<token> and GET /received/<token>."
         ),
     ),
+    card_jwks: str | None = typer.Option(None, "--card-jwks", help=_CARD_JWKS_HELP),
     rpc_url: str | None = typer.Option(
         None,
         "--rpc-url",
@@ -1194,6 +1211,7 @@ def conformance_cmd(
     fmt = _check_format(fmt)
     loaded = _load_baseline_option(baseline)
     quiet = fmt != "table"
+    _use_card_jwks(card_jwks)
 
     async def _run():
         return await run_sweep(
@@ -1268,6 +1286,7 @@ def lint_card_cmd(
     fmt: str = typer.Option("table", "--format", "-f", help=_FORMAT_HELP),
     report_paths: list[Path] | None = typer.Option(None, "--report", "-o", help=_REPORT_HELP),
     baseline: str | None = typer.Option(None, "--baseline", help=_BASELINE_HELP),
+    card_jwks: str | None = typer.Option(None, "--card-jwks", help=_CARD_JWKS_HELP),
     sarif_category: str | None = typer.Option(
         None,
         "--sarif-category",
@@ -1293,6 +1312,7 @@ def lint_card_cmd(
 
     fmt = _check_format(fmt)
     loaded = _load_baseline_option(baseline)
+    _use_card_jwks(card_jwks)
     try:
         report = asyncio.run(
             run_card_lint(
@@ -1368,6 +1388,7 @@ def coverage_cmd() -> None:
         "agent_card_https_urls": "authorization / security",
         "agent_card_security_schemes": "authorization / security",
         "signatures_well_formed": "authorization / security",
+        "agent_card_signature_verifies": "authorization / security",
         # JSON serialization
         "json_camel_case": "json serialization",
         "iso8601_timestamps": "json serialization",

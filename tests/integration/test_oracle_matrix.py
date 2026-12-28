@@ -9,7 +9,8 @@ accident.
 
 The expected result of every contract is spelled out: everything passes
 except the skips listed per cell, each of which is a rule that does not
-apply to that agent. A new skip, a deviation or a failure here is a
+apply to that agent, and the known a2a-sdk deviations in
+EXPECTED_DEVIATIONS. A new skip, a deviation or a failure here is a
 change in the tool's behavior and needs a deliberate update.
 """
 
@@ -18,7 +19,8 @@ from __future__ import annotations
 import pytest
 
 from a2a_testbed.conformance import run_sweep
-from tests.oracles.sdk_agents import build_sdk_agent, serve
+from a2a_testbed.contracts.transport.card_signature import CARD_JWKS_ENV
+from tests.oracles.sdk_agents import ORACLE_JWKS, build_sdk_agent, serve
 
 #: The "must refuse" side of a capability: does not apply when the agent
 #: advertises the capability.
@@ -68,10 +70,23 @@ ONLY_IN_1_0 = {
 }
 
 
+#: Known a2a-sdk deviations, by cell version. The dual-version server
+#: signs the 1.0 card, then adds the 0.3 top-level url,
+#: preferredTransport and protocolVersion when it serves it, so the
+#: signature does not cover them (the SDK's own verifier only accepts the
+#: card because its proto parser drops unknown fields).
+EXPECTED_DEVIATIONS = {
+    "dual": {"transport.agent_card_signature_verifies": "added after signing"},
+}
+
+
 def expected_skips(version: str, kind: str) -> set[str]:
     skips = set(NEGATIVE_CAPABILITY if kind == "task" else NEEDS_TASKS_STREAMING_OR_PUSH)
     if version == "0.3":
         skips |= ONLY_IN_1_0
+        # The 0.3 oracle serves its card unsigned; 1.0 and dual cards are
+        # signed with the a2a-sdk signer and must verify.
+        skips.add("transport.agent_card_signature_verifies")
         skips.add("transport.tasks_list_sorted_desc")  # 0.3 has no ListTasks
     return skips
 
@@ -89,7 +104,8 @@ CELLS = [
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("version, kind, path", CELLS, ids=[" ".join(c) for c in CELLS])
-async def test_every_contract_has_the_expected_result(version, kind, path):
+async def test_every_contract_has_the_expected_result(version, kind, path, monkeypatch):
+    monkeypatch.setenv(CARD_JWKS_ENV, ORACLE_JWKS)
     async with serve(lambda base: build_sdk_agent(base, version, rpc_path=path, kind=kind)) as url:
         report = await run_sweep(url, push_receiver="local")
 
@@ -98,10 +114,15 @@ async def test_every_contract_has_the_expected_result(version, kind, path):
     assert report.protocol_version == ("0.3" if version == "0.3" else "1.0")
 
     skips = expected_skips(version, kind)
+    deviations = EXPECTED_DEVIATIONS.get(version, {})
+
+    def expected(row) -> bool:
+        if row.id in deviations:
+            return row.outcome == "warn" and deviations[row.id] in row.result.detail
+        return row.outcome == ("skip" if row.id in skips else "pass")
+
     unexpected = {
-        row.id: (row.outcome, row.result.detail)
-        for row in report.rows
-        if row.outcome != ("skip" if row.id in skips else "pass")
+        row.id: (row.outcome, row.result.detail) for row in report.rows if not expected(row)
     }
     assert not unexpected, unexpected
     assert report.exit_code == 0

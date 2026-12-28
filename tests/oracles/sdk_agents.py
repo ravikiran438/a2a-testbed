@@ -28,11 +28,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import re
 import socket
 from collections.abc import AsyncIterator
 
 import httpx
+import jwt
 import uvicorn
 from a2a.helpers.proto_helpers import new_task_from_user_message, new_text_message
 from a2a.server.agent_execution import AgentExecutor, RequestContext
@@ -46,6 +48,8 @@ from a2a.server.tasks import (
     InMemoryTaskStore,
     TaskUpdater,
 )
+from a2a.utils.signing import create_agent_card_signer
+from cryptography.hazmat.primitives.asymmetric import ec
 from a2a.types import (
     AgentCapabilities,
     AgentCard,
@@ -146,6 +150,31 @@ def _card(
     )
 
 
+# Every 1.0 and dual oracle signs its card with the a2a-sdk's own signer,
+# so the matrix checks that transport.agent_card_signature_verifies
+# accepts what the reference SDK produces. A throwaway key per test run;
+# tests trust it through ORACLE_JWKS (the --card-jwks value).
+_SIGNING_KEY = ec.generate_private_key(ec.SECP256R1())
+ORACLE_KID = "oracle-1"
+ORACLE_JWKS = json.dumps(
+    {
+        "keys": [
+            dict(
+                json.loads(jwt.algorithms.ECAlgorithm.to_jwk(_SIGNING_KEY.public_key())),
+                kid=ORACLE_KID,
+            )
+        ]
+    }
+)
+
+
+def _signed(card: AgentCard) -> AgentCard:
+    signer = create_agent_card_signer(
+        _SIGNING_KEY, {"kid": ORACLE_KID, "alg": "ES256", "typ": "JOSE", "jku": None}
+    )
+    return signer(card)
+
+
 def build_sdk_agent(
     base_url: str,
     protocol_version: str,
@@ -185,7 +214,7 @@ def build_sdk_agent(
 
         routes.append(Route(CARD_PATH, legacy_card, methods=["GET"]))
     else:
-        routes.extend(create_agent_card_routes(card, card_url=CARD_PATH))
+        routes.extend(create_agent_card_routes(_signed(card), card_url=CARD_PATH))
     return Starlette(routes=routes)
 
 

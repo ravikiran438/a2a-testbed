@@ -26,8 +26,8 @@ semantics.
 ## Coverage
 
 A full sweep of the A2A spec produced ~81 testable conformance
-requirements across 13 categories. The current bundle covers **65**:
-62 transport contracts spanning AgentCard discovery + structure,
+requirements across 13 categories. The current bundle covers **66**:
+63 transport contracts spanning AgentCard discovery + structure,
 extension declarations, signatures, versioning and version
 negotiation, transport-level
 security, JSON serialization, JSON-RPC envelope/error semantics,
@@ -116,6 +116,7 @@ renders it as the per-row "Spec §" column.
 | Contract id | Spec section | Notes |
 |---|---|---|
 | `transport.signatures_well_formed` | §4.4 + §13 | AgentCard.signatures (when present) follow JWS shape: `protected` + `signature` are base64url, `header` is an object |
+| `transport.agent_card_signature_verifies` | §8.4 | A signature verifies over the §8.4.1 canonical payload (presence-based default removal, REQUIRED fields kept, RFC 8785 JCS). Header MUST carry `alg` + `kid`; keys from `--card-jwks` or the header's `jku`. Unsigned cards and cards with no reachable key skip; a signature that only verifies over the a2a-sdk signer's form (which drops empty REQUIRED fields) is a deviation, as is one that only verifies without fields outside the A2A 1.0 AgentCard (they are not covered by the signature) |
 
 ### Versioning
 

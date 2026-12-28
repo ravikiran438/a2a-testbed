@@ -7,6 +7,39 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+### Added
+
+- **AgentCard signatures are verified, not only shape-checked.** New
+  contract `transport.agent_card_signature_verifies` (A2A 1.0 §8.4), in
+  the CLI, the GitHub Action and the browser validator. It rebuilds the
+  §8.4.1 payload (default values removed by proto field presence,
+  REQUIRED fields kept, `signatures` excluded, RFC 8785 JCS) and checks
+  each JWS against the key named by `kid`. Keys come from the new
+  `--card-jwks` option (Action input `card-jwks`) or the header's `jku`.
+  It passes when one signature verifies and fails on a signature that
+  doesn't, a missing `alg`/`kid`, or `none`/HS* algorithms. Deviations
+  are reported for `typ` other than "JOSE", a key fetched over plain
+  http, and a signature that only verifies over the a2a-sdk signer's
+  form (that signer also drops empty REQUIRED fields, so a §8.4.1
+  verifier rejects such cards), or only without fields outside the A2A
+  1.0 AgentCard, which the signature then doesn't cover. Unsigned cards,
+  and cards whose key can't be found, skip.
+- **The oracle matrix signs its cards with the a2a-sdk signer.** 1.0
+  cells pass. Dual-version cells show a deviation: the SDK signs the 1.0
+  card, then adds the 0.3 top-level `url`, `preferredTransport` and
+  `protocolVersion` when serving it, so those fields (including the
+  endpoint 0.3 clients use) are not covered by the signature. The SDK's
+  own verifier accepts the card only because its proto parser drops
+  unknown fields.
+- The field rules come from the a2a-sdk's proto descriptors
+  (`scripts/gen_card_canonical_schema.py`), and a test fails when they
+  drift from the installed SDK. Ten signed cases (ES256, EdDSA, PS256,
+  tampered, key rotation, wrong `typ`, HS256, missing `kid`, unknown key,
+  SDK form) join the shared verdict file, so the CLI and the browser are
+  held to the same verdicts.
+- `pyjwt[crypto]` is now a direct dependency (it was already installed
+  through `mcp`).
+
 ## [0.3.0a5] — 2026-12-27
 
 ### Fixed

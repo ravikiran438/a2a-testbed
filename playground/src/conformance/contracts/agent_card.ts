@@ -8,6 +8,7 @@
 // (see `cardToV10`), as the Python side does with the a2a-sdk compat
 // converter.
 
+import { checkCardSignatures } from '../cardSignature';
 import { cardIsV03, cardToV10 } from '../dialect';
 import { assert, fetchCard } from '../transport';
 import type { Contract } from '../types';
@@ -470,6 +471,20 @@ export const signaturesWellFormed: Contract = {
       }
     });
     assert(offenders.length === 0, offenders.join('; '));
+  },
+};
+
+export const agentCardSignatureVerifies: Contract = {
+  id: 'transport.agent_card_signature_verifies',
+  specSection: '§8.4',
+  description: 'AgentCard signatures (when present) verify over the §8.4.1 canonical payload.',
+  category: 'transport',
+  async verify(agentUrl) {
+    const { body } = await fetchCard(agentUrl);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return 'skipped — the AgentCard is not a JSON object';
+    }
+    return checkCardSignatures(body as Parameters<typeof checkCardSignatures>[0]);
   },
 };
 
