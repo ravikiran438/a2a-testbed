@@ -929,11 +929,13 @@ def contracts_cmd(
 
 _FORMAT_HELP = (
     "What to print on stdout: 'table' (default, human-readable), or one of "
-    "'json', 'junit', 'sarif', 'markdown' for machines."
+    "'json', 'junit', 'sarif', 'markdown', 'badge' (shields.io endpoint JSON) "
+    "for machines."
 )
 _REPORT_HELP = (
     "Also write a report file; the format comes from the extension "
-    "(.json, .xml = JUnit, .sarif, .md). Repeatable."
+    "(.json, .xml = JUnit, .sarif, .md, .badge.json = shields.io badge). "
+    "Repeatable."
 )
 _BASELINE_HELP = (
     "Baseline of accepted failures. Default: .a2a-conformance.yaml in the "
@@ -1037,7 +1039,7 @@ def _emit(
     sarif_category: str | None = None,
 ) -> None:
     from a2a_testbed.conformance import render
-    from a2a_testbed.conformance.report import EXTENSIONS
+    from a2a_testbed.conformance.report import BADGE_SUFFIX, EXTENSIONS, format_for_path
 
     if fmt == "table":
         _print_table(report)
@@ -1047,11 +1049,11 @@ def _emit(
             nl=False,
         )
     for path in reports or []:
-        kind = EXTENSIONS.get(path.suffix.lower())
+        kind = format_for_path(path)
         if kind is None:
             console.print(
                 f"[red]✗ --report {path}: unknown extension; use one of "
-                f"{', '.join(sorted(EXTENSIONS))}[/red]"
+                f"{', '.join(sorted([*EXTENSIONS, BADGE_SUFFIX]))}[/red]"
             )
             raise typer.Exit(code=2)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1075,9 +1077,10 @@ def _append_step_summary(enabled: bool, markdown: str) -> None:
 
 def _check_format(fmt: str) -> str:
     fmt = fmt.lower()
-    if fmt not in ("table", "json", "junit", "sarif", "markdown"):
+    if fmt not in ("table", "json", "junit", "sarif", "markdown", "badge"):
         console.print(
-            f"[red]✗ --format must be table, json, junit, sarif or markdown; got {fmt!r}[/red]"
+            "[red]✗ --format must be table, json, junit, sarif, markdown or badge; "
+            f"got {fmt!r}[/red]"
         )
         raise typer.Exit(code=2)
     return fmt

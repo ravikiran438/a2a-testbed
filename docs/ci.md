@@ -28,7 +28,7 @@ jobs:
   conformance:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: deploy
         run: ./deploy-preview.sh   # however you deploy; output the URL
       - uses: ravikiran438/a2a-testbed@v0
@@ -81,6 +81,7 @@ fired".
 | `protocol-version` | card's | Probe as `1.0` or `0.3`. |
 | `push-receiver` | `auto` | `auto`, `local`, `hosted`, `off`, or a receiver URL. |
 | `rpc-url` | from the card | JSON-RPC endpoint to probe. See [Which endpoint is probed](#which-endpoint-is-probed). |
+| `card-jwks` | | Trusted public keys for AgentCard signatures: a JWKS file, an https URL, or the JWKS JSON. Without it, a signature is verified only when its header names a `jku`. |
 | `timeout` | `45` | Seconds per contract before it counts as an error. |
 | `retries` | `1` | Re-runs for a contract whose agent did not answer. |
 | `fail-on-errors` | `true` | Fail on exit 3 (agent did not answer some checks). `false` tolerates a flaky preview. |
@@ -90,9 +91,11 @@ fired".
 | `package` | this action's checkout | Where to install from, e.g. `a2a-testbed==0.2.0`. |
 | `python-version` | `3.12` | Python for the tool. |
 
-Outputs: `exit-code` and `report-dir` (holding `results.json`,
-`results.sarif`, `results.xml`, `summary.md`, and `lint.*` for a card
-lint). Every run also writes the Markdown summary to the job page.
+Outputs: `exit-code`, `report-dir` (holding `results.json`,
+`results.sarif`, `results.xml`, `summary.md`, `results.badge.json`, and
+`lint.*` for a card lint) and `badge` (the path of the run's badge, see
+[Badge](#badge)). Every run also writes the Markdown summary to the job
+page.
 
 ## Exit codes
 
@@ -106,6 +109,60 @@ lint). Every run also writes the Markdown summary to the job page.
 A row's result is one of `pass`, `warn` (passed with a deviation), `skip`
 (rule does not apply, e.g. capability not advertised), `fail`, `error`
 (no answer), or `accepted` (failing, but listed in the baseline).
+
+## Badge
+
+Every run writes a [shields.io endpoint](https://shields.io/badges/endpoint-badge)
+file, so a README can show the agent's latest result. On the command line,
+any report path ending in `.badge.json` gets one
+(`a2a-testbed conformance URL -o a2a.badge.json`), and `--format badge`
+prints it.
+
+| Result | Badge |
+|---|---|
+| Every applicable check passed | `A2A 1.0 · 59/59`, green |
+| Passed with deviations | `A2A 1.0 · 59/59, 2 deviations`, yellow-green |
+| Passed through the baseline | `A2A 1.0 · 58/59, 1 accepted`, yellow |
+| The agent did not answer some checks | `A2A 1.0 · 57/59, 2 unanswered`, grey |
+| A contract failed | `A2A 1.0 · 1 failing (58/59 passed)`, red |
+
+Skipped checks (rules that don't apply to the agent) are left out of the
+count. A card lint is labelled `A2A card`.
+
+shields.io needs the file at a public URL. One way is to commit it to a
+branch of its own on every push to `main`:
+
+```yaml
+permissions:
+  contents: write
+steps:
+  - uses: actions/checkout@v7
+  - id: a2a
+    uses: ravikiran438/a2a-testbed@v0
+    with:
+      url: https://agent.example.com
+  - name: Publish the badge
+    if: always() && github.ref == 'refs/heads/main' && steps.a2a.outputs.badge != ''
+    env:
+      BADGE: ${{ steps.a2a.outputs.badge }}
+    run: |
+      cp "$BADGE" "$RUNNER_TEMP/a2a.json"
+      git config user.name github-actions
+      git config user.email github-actions@users.noreply.github.com
+      git fetch origin badges || true
+      git switch badges 2>/dev/null || git switch --orphan badges
+      git rm -rfq --ignore-unmatch .
+      cp "$RUNNER_TEMP/a2a.json" a2a.json
+      git add a2a.json
+      git commit -qm 'Update A2A conformance badge' || exit 0
+      git push origin badges
+```
+
+Then, in the README:
+
+```markdown
+![A2A conformance](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/OWNER/REPO/badges/a2a.json)
+```
 
 ## Baseline: accepted failures
 

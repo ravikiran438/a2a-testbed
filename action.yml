@@ -105,8 +105,14 @@ outputs:
     description: "0 conformant, 1 a contract failed, 3 agent did not answer some checks, 2 usage error or unreachable."
     value: ${{ steps.run.outputs.exit-code }}
   report-dir:
-    description: Directory holding results.json, results.sarif, results.xml and summary.md.
+    description: Directory holding results.json, results.sarif, results.xml, summary.md and results.badge.json.
     value: ${{ steps.run.outputs.report-dir }}
+  badge:
+    description: >-
+      Path to a shields.io endpoint badge (JSON) for this run, e.g.
+      "A2A 1.0 | 59/59" in green. Publish it anywhere public and show it with
+      https://img.shields.io/endpoint?url=<its URL>.
+    value: ${{ steps.run.outputs.badge }}
 
 runs:
   using: composite

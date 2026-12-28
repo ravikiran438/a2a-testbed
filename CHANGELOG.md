@@ -9,6 +9,16 @@ versions may include breaking changes).
 
 ### Added
 
+- **Conformance badge.** Every run can write a shields.io endpoint file:
+  any `--report` path ending in `.badge.json`, or `--format badge` on
+  stdout. The Action writes one per run and exposes its path as the new
+  `badge` output. The message counts the checks that apply and how many
+  passed (`A2A 1.0 · 59/59`), and the color follows the CI verdict: green,
+  yellow-green with deviations, yellow through the baseline, grey when
+  checks went unanswered, red on failure. docs/ci.md shows how to publish
+  it from a workflow. The Action self-test checks that its three runs
+  give green, red and yellow badges.
+
 - **AgentCard signatures are verified, not only shape-checked.** New
   contract `transport.agent_card_signature_verifies` (A2A 1.0 §8.4), in
   the CLI, the GitHub Action and the browser validator. It rebuilds the

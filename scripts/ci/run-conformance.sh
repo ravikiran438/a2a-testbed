@@ -68,7 +68,8 @@ if [ -n "$card" ]; then
   [ -n "$category" ] && cat_args=(--sarif-category "$category/lint")
   "${tool[@]}" lint-card "$card" ${common[@]+"${common[@]}"} ${cat_args[@]+"${cat_args[@]}"} \
     -o "$report_dir/lint.json" -o "$report_dir/lint.sarif" \
-    -o "$report_dir/lint.xml" -o "$report_dir/lint.md"
+    -o "$report_dir/lint.xml" -o "$report_dir/lint.md" \
+    -o "$report_dir/lint.badge.json"
   record $? "$report_dir/lint.json"
   echo "::endgroup::"
 fi
@@ -85,7 +86,8 @@ if [ -n "$url" ]; then
     --timeout "${INPUT_TIMEOUT:-45}" --retries "${INPUT_RETRIES:-1}" \
     --sarif-location "$location" \
     -o "$report_dir/results.json" -o "$report_dir/results.sarif" \
-    -o "$report_dir/results.xml" -o "$report_dir/summary.md"
+    -o "$report_dir/results.xml" -o "$report_dir/summary.md" \
+    -o "$report_dir/results.badge.json"
   record $? "$report_dir/results.json"
   echo "::endgroup::"
 fi
@@ -107,4 +109,13 @@ echo "exit-code=$final" >> "$out"
 if compgen -G "$report_dir/*.sarif" > /dev/null; then
   echo "sarif=$report_dir" >> "$out"
 fi
+
+# The badge of the live sweep, or of the card lint when only a card was
+# checked (shields.io endpoint JSON).
+for badge in "$report_dir/results.badge.json" "$report_dir/lint.badge.json"; do
+  if [ -f "$badge" ]; then
+    echo "badge=$badge" >> "$out"
+    break
+  fi
+done
 exit 0

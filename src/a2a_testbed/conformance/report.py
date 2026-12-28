@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Optional
 
 from a2a_testbed.conformance.baseline import BaselineEntry, BaselineReview
@@ -406,11 +407,60 @@ def to_markdown(report: SweepReport) -> str:
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------------------
+# Badge (shields.io endpoint JSON)
+# --------------------------------------------------------------------------
+
+
+def badge(report: SweepReport) -> dict[str, Any]:
+    """The badge for a report, as a shields.io endpoint object.
+
+    The message counts the checks that apply to the agent (skips are
+    left out) and how many of them passed; deviations, accepted failures
+    and unanswered checks are named when there are any. The color
+    follows the CI verdict: red when the run fails, grey when the agent
+    did not answer some checks, yellow when it passes only through the
+    baseline, yellow-green with deviations, and green when clean.
+    """
+    counts = report.summary()
+    applicable = counts["total"] - counts["skip"]
+    # Under --strict a deviation blocks, so it is not counted as passed.
+    passed = counts["pass"] + (0 if report.strict else counts["warn"])
+    ratio = f"{passed}/{applicable}"
+    if report.blocking:
+        failing = len(report.blocking)
+        message, color = f"{failing} failing ({ratio} passed)", "red"
+    elif report.errors:
+        message, color = f"{ratio}, {len(report.errors)} unanswered", "lightgrey"
+    elif counts[ACCEPTED]:
+        message, color = f"{ratio}, {counts[ACCEPTED]} accepted", "yellow"
+    elif counts["warn"]:
+        noun = "deviation" if counts["warn"] == 1 else "deviations"
+        message, color = f"{ratio}, {counts['warn']} {noun}", "yellowgreen"
+    else:
+        message, color = ratio, "brightgreen"
+    if report.kind == "lint":
+        label = "A2A card"
+    elif report.protocol_version:
+        label = f"A2A {report.protocol_version}"
+    else:
+        label = "A2A"
+    return {"schemaVersion": 1, "label": label, "message": message, "color": color}
+
+
+def to_badge(report: SweepReport) -> str:
+    return json.dumps(badge(report), indent=2) + "\n"
+
+
 FORMATS = {
     "json": to_json,
     "junit": to_junit,
     "markdown": to_markdown,
+    "badge": to_badge,
 }
+# A compound extension, checked before the plain one: ``-o
+# a2a.badge.json`` writes the badge, ``-o results.json`` the report.
+BADGE_SUFFIX = ".badge.json"
 # File extensions recognised by ``--report PATH``.
 EXTENSIONS = {
     ".json": "json",
@@ -419,6 +469,13 @@ EXTENSIONS = {
     ".md": "markdown",
     ".markdown": "markdown",
 }
+
+
+def format_for_path(path: Path) -> Optional[str]:
+    """The report format a ``--report`` path asks for, or None."""
+    if path.name.lower().endswith(BADGE_SUFFIX):
+        return "badge"
+    return EXTENSIONS.get(path.suffix.lower())
 
 
 def render(
