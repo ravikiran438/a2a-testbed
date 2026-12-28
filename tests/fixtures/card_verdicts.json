@@ -1,0 +1,1215 @@
+{
+  "description": "Example AgentCards with the verdict every card contract must give (pass, warn, skip or fail). The CLI (tests/integration/test_card_verdicts.py) and the browser validator (playground/src/conformance/cardVerdicts.test.ts) are both checked against this file, so their card rules cannot drift apart.",
+  "cases": [
+    {
+      "id": "valid_1_0",
+      "title": "A complete, valid A2A 1.0 card",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "valid_0_3",
+      "title": "A complete, valid A2A 0.3 card",
+      "card": {
+        "name": "Legacy",
+        "description": "0.3 card.",
+        "version": "1.0.0",
+        "protocolVersion": "0.3.0",
+        "url": "https://agent.example.com/a2a",
+        "preferredTransport": "JSONRPC",
+        "capabilities": {},
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "skip",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "missing_description",
+      "title": "description missing",
+      "card": {
+        "name": "Verdict fixture",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "fail",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "no_skills",
+      "title": "skills is empty",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": []
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "fail",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "no_interfaces",
+      "title": "supportedInterfaces is empty",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "fail",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "fail",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "skill_without_tags",
+      "title": "a skill has no tags",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text."
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "fail",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "duplicate_skill_ids",
+      "title": "two skills share an id",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          },
+          {
+            "id": "echo",
+            "name": "Echo 2",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "fail",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "capabilities_not_object",
+      "title": "capabilities is a list",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": [],
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "fail",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "relative_interface_url",
+      "title": "interface url is relative",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "fail",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "fail",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "http_public_url",
+      "title": "interface url is plain http on a public host",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "http://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "fail",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "http_localhost_url",
+      "title": "interface url is plain http on localhost",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "http://localhost:8000/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "unknown_binding_only",
+      "title": "the only interface uses an unknown binding",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "CARRIER_PIGEON",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "provider_without_url",
+      "title": "provider has no url",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "provider": {
+          "organization": "Example"
+        }
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "fail",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "duplicate_input_modes",
+      "title": "defaultInputModes repeats a mode",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain",
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "fail",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "relative_extension_uri",
+      "title": "extension uri is relative",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false,
+          "extensions": [
+            {
+              "uri": "ext/v1"
+            }
+          ]
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "fail",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "duplicate_extension_uris",
+      "title": "the same extension uri twice",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false,
+          "extensions": [
+            {
+              "uri": "https://ext.example.com/v1"
+            },
+            {
+              "uri": "https://ext.example.com/v1"
+            }
+          ]
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "fail",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "signature_missing_fields",
+      "title": "a signature lacks protected and signature",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "signatures": [
+          {
+            "header": {}
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "fail",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "bad_protocol_version",
+      "title": "interface protocolVersion is not Major.Minor",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "v1"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "fail",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "undefined_security_scheme",
+      "title": "a security requirement names an undefined scheme",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ],
+        "securityRequirements": [
+          {
+            "schemes": {
+              "oauth": {
+                "list": []
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "skills_missing",
+      "title": "skills key absent",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "fail",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "interfaces_missing",
+      "title": "supportedInterfaces key absent",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "fail",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "fail",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "skill_empty_tags",
+      "title": "a skill has tags: []",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "JSONRPC",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": []
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "fail",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "pass",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    },
+    {
+      "id": "lowercase_binding",
+      "title": "protocolBinding is lowercase",
+      "card": {
+        "name": "Verdict fixture",
+        "description": "Card used by the CLI and browser parity test.",
+        "version": "1.0.0",
+        "supportedInterfaces": [
+          {
+            "url": "https://agent.example.com/a2a",
+            "protocolBinding": "jsonrpc",
+            "protocolVersion": "1.0"
+          }
+        ],
+        "capabilities": {
+          "streaming": false,
+          "pushNotifications": false
+        },
+        "defaultInputModes": [
+          "text/plain"
+        ],
+        "defaultOutputModes": [
+          "text/plain"
+        ],
+        "skills": [
+          {
+            "id": "echo",
+            "name": "Echo",
+            "description": "Echoes text.",
+            "tags": [
+              "echo"
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "transport.agent_card_required_fields": "pass",
+        "transport.agent_card_skill_attributes": "pass",
+        "transport.agent_card_skill_id_unique": "pass",
+        "transport.agent_card_capabilities_object": "pass",
+        "transport.agent_card_supported_interfaces": "fail",
+        "transport.agent_card_preferred_interface": "pass",
+        "transport.agent_card_url_well_formed": "pass",
+        "transport.provider_well_formed": "pass",
+        "transport.default_modes_distinct": "pass",
+        "transport.extensions_uri_absolute": "pass",
+        "transport.extensions_uri_unique": "pass",
+        "transport.signatures_well_formed": "pass",
+        "transport.agent_card_protocol_version_format": "pass",
+        "transport.agent_card_https_urls": "pass",
+        "transport.agent_card_security_schemes": "pass"
+      }
+    }
+  ]
+}

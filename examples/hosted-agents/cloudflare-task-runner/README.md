@@ -122,22 +122,25 @@ pnpm exec wrangler deploy
 # AgentCard
 curl https://tasks.a2a-testbed.com/.well-known/agent-card.json
 
+# JSON-RPC is served only at the endpoint the card advertises (the root);
+# any other path, including /a2a/v1/, is 404.
+
 # SendMessage (A2A 1.0; blocks until the task completes)
-curl -X POST https://tasks.a2a-testbed.com/a2a/v1/ \
+curl -X POST https://tasks.a2a-testbed.com/ \
   -H 'content-type: application/json' -H 'A2A-Version: 1.0' \
   -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage",
        "params":{"message":{"messageId":"t1","role":"ROLE_USER",
        "parts":[{"text":"count: 3"}]}}}'
 
 # SendStreamingMessage (SSE)
-curl -N -X POST https://tasks.a2a-testbed.com/a2a/v1/ \
+curl -N -X POST https://tasks.a2a-testbed.com/ \
   -H 'content-type: application/json' -H 'A2A-Version: 1.0' \
   -d '{"jsonrpc":"2.0","id":1,"method":"SendStreamingMessage",
        "params":{"message":{"messageId":"t2","role":"ROLE_USER",
        "parts":[{"text":"count: 3"}]}}}'
 
 # A2A 0.3 client (no A2A-Version header) gets a 0.3 Task back
-curl -X POST https://tasks.a2a-testbed.com/a2a/v1/ \
+curl -X POST https://tasks.a2a-testbed.com/ \
   -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"message/send",
        "params":{"message":{"messageId":"t3","role":"user",

@@ -14,7 +14,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "preview": "vite preview",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "test": "vitest run"
   },
   "dependencies": {
     "@types/js-yaml": "^4.0.9",
@@ -33,6 +34,7 @@
     "@vitejs/plugin-react": "^6.0.1",
     "lefthook": "^1.11.0",
     "typescript": "~6.0.2",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitest": "^5.1.2"
   }
 }

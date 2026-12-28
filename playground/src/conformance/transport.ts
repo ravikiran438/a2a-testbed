@@ -1,15 +1,14 @@
-// HTTP helpers shared by every contract. Mirrors the constants the
-// Python `a2a_testbed.transport.A2ATransport` exposes — A2A 1.0
-// pins the well-known card path (RFC 8615) and the JSON-RPC endpoint
-// (`/a2a/v1/`) so we hardcode them here instead of plumbing a
-// Transport interface through every contract. Protocol-version
-// handling lives in `dialect.ts` and `contracts/_probe.ts`.
+// HTTP helpers shared by every contract. The well-known card path is
+// fixed (RFC 8615); the JSON-RPC endpoint comes from the AgentCard
+// (`endpoint.ts`), as in the Python `a2a_testbed.transport.endpoint`.
+// Protocol-version handling lives in `dialect.ts` and
+// `contracts/_probe.ts`.
 
 import { createSweepCache } from './cache';
 import type { Dialect } from './dialect';
+import { type RpcEndpoint, resolveRpcEndpoint } from './endpoint';
 
 const CARD_PATH = '/.well-known/agent-card.json';
-const RPC_PATH = '/a2a/v1/';
 
 const stripTrailing = (url: string) => url.replace(/\/$/, '');
 
@@ -43,6 +42,29 @@ export async function fetchCard(agentUrl: string): Promise<CardFetchResult> {
   });
 }
 
+/** The JSON-RPC endpoint for `agentUrl`, resolved from its AgentCard. */
+export async function rpcEndpoint(agentUrl: string): Promise<RpcEndpoint> {
+  const { body } = await fetchCard(agentUrl);
+  return resolveRpcEndpoint(agentUrl, body, getPinnedProtocolVersion() ?? undefined);
+}
+
+/** A 404 or 405 without a JSON-RPC envelope means the endpoint is
+ *  missing: fail the contract rather than read it as a refusal. */
+export function checkEndpoint(url: string, method: string, status: number, raw: string): void {
+  if (status !== 404 && status !== 405) return;
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    /* not JSON */
+  }
+  const envelope = parsed as { jsonrpc?: unknown; error?: { code?: unknown } } | null;
+  if (envelope && (envelope.jsonrpc === '2.0' || typeof envelope.error?.code === 'number')) return;
+  throw new Error(
+    `no JSON-RPC endpoint at ${url}: ${method} got HTTP ${status} without a JSON-RPC envelope`,
+  );
+}
+
 export interface RpcResult {
   status: number;
   raw: string;
@@ -56,7 +78,7 @@ export async function jsonRpcCall(
   id: string | number = 1,
   headers: Record<string, string> = {},
 ): Promise<RpcResult> {
-  const url = stripTrailing(agentUrl) + RPC_PATH;
+  const { url } = await rpcEndpoint(agentUrl);
   const req = { jsonrpc: '2.0', id, method, params };
   const res = await fetch(url, {
     method: 'POST',
@@ -64,6 +86,7 @@ export async function jsonRpcCall(
     body: JSON.stringify(req),
   });
   const raw = await res.text();
+  checkEndpoint(url, method, res.status, raw);
   let body: unknown = null;
   // Streaming methods may answer with an SSE error frame instead of a
   // JSON body; surface the first frame as the envelope.

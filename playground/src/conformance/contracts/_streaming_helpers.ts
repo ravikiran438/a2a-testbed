@@ -4,7 +4,7 @@
 // bodies in browser-readable form, no preflight tweaks needed.
 
 import { cardToV10 } from '../dialect';
-import { fetchCard, jsonRpcCall } from '../transport';
+import { checkEndpoint, fetchCard, jsonRpcCall, rpcEndpoint } from '../transport';
 
 export const PUSH_RECEIVER_BASE = 'https://push.a2a-testbed.com';
 
@@ -24,8 +24,6 @@ export interface SseEvent {
   [k: string]: unknown;
 }
 
-const RPC_PATH = '/a2a/v1/';
-
 /**
  * POST a JSON-RPC method whose response is an SSE stream. Returns
  * the parsed `data:` payloads in order. Throws when the response
@@ -37,7 +35,7 @@ export async function streamSseEvents(
   params: unknown,
   opts: { maxEvents?: number; headers?: Record<string, string>; requestId?: string } = {},
 ): Promise<SseEvent[]> {
-  const url = agentUrl.replace(/\/$/, '') + RPC_PATH;
+  const { url } = await rpcEndpoint(agentUrl);
   const req = {
     jsonrpc: '2.0',
     id: opts.requestId ?? `sse-${Math.random().toString(36).slice(2, 10)}`,
@@ -57,6 +55,7 @@ export async function streamSseEvents(
   if (!ctype.toLowerCase().includes('text/event-stream')) {
     // Not SSE — surface the JSON-RPC error if the agent sent one.
     const raw = await res.text().catch(() => '');
+    checkEndpoint(url, method, res.status, raw);
     throw new SseFormatError(`expected text/event-stream, got ${JSON.stringify(ctype)}`, raw);
   }
   const reader = res.body?.getReader();

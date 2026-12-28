@@ -18,18 +18,15 @@ from a2a_testbed.contracts.base import Contract, ContractCategory
 from a2a_testbed.transport import Transport
 
 
-def make_agent_card_skill_attributes_contract(
-    transport: Transport, agent_url: str
-) -> Contract:
+def make_agent_card_skill_attributes_contract(transport: Transport, agent_url: str) -> Contract:
     async def verify() -> None:
         async with httpx.AsyncClient(timeout=5.0) as client:
-            resp = await client.get(
-                agent_url.rstrip("/") + transport.card_endpoint_path()
-            )
+            resp = await client.get(agent_url.rstrip("/") + transport.card_endpoint_path())
         assert resp.status_code == 200
         card = transport.parse_card_text(resp.text)
+        # An empty or missing list is reported by agent_card_required_fields,
+        # duplicate ids by agent_card_skill_id_unique: one defect, one failure.
         skills = list(getattr(card, "skills", []) or [])
-        assert skills, "AgentCard MUST have ≥1 skill (already covered by required-fields contract)"
 
         for i, skill in enumerate(skills):
             sid = getattr(skill, "id", None)
@@ -39,15 +36,7 @@ def make_agent_card_skill_attributes_contract(
             assert sid, f"skill[{i}].id is REQUIRED but missing/empty"
             assert sname, f"skill[{i}].name is REQUIRED but missing/empty"
             assert sdesc, f"skill[{i}].description is REQUIRED but missing/empty"
-            assert len(stags) >= 1, (
-                f"skill[{i}].tags MUST have ≥1 entry"
-            )
-
-        # Skill ids are unique within an agent (implicit invariant)
-        seen_ids = [getattr(s, "id", "") for s in skills]
-        assert len(seen_ids) == len(set(seen_ids)), (
-            f"skill ids MUST be unique within an agent; saw duplicates in {seen_ids}"
-        )
+            assert len(stags) >= 1, f"skill[{i}].tags MUST have ≥1 entry"
 
     return Contract(
         id="transport.agent_card_skill_attributes",

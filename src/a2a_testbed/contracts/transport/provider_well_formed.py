@@ -6,11 +6,10 @@
 Spec:    A2A 1.0 §4.4.1 (AgentCardProvider)
 Source:  docs/specification.md (LF AI & Data A2A repo)
 Clause:  ``provider`` is OPTIONAL on the AgentCard. When present,
-         it identifies the operator running the agent: the
-         ``organization`` field is the human-readable provider name
-         and ``url`` (when present) MUST be an absolute URL to the
-         provider's site. A provider object with neither field
-         contributes no information and is non-conformant.
+         both of its fields are REQUIRED (§4.4.2; a2a.proto
+         ``AgentProvider``: ``url`` and ``organization`` are
+         ``field_behavior = REQUIRED``): ``organization`` is the
+         provider's name and ``url`` an absolute URL to its site.
 """
 
 from __future__ import annotations
@@ -41,12 +40,11 @@ def make_provider_well_formed_contract(transport: Transport, agent_url: str) -> 
         assert isinstance(org, str) and org, (
             "provider.organization is REQUIRED when provider is present"
         )
-        if url is not None:
-            assert isinstance(url, str) and url, (
-                "provider.url must be a non-empty string when present"
-            )
-            parsed = urlparse(url)
-            assert parsed.scheme and parsed.netloc, f"provider.url {url!r} MUST be an absolute URL"
+        assert isinstance(url, str) and url, (
+            "provider.url is REQUIRED when provider is present (§4.4.2)"
+        )
+        parsed = urlparse(url)
+        assert parsed.scheme and parsed.netloc, f"provider.url {url!r} MUST be an absolute URL"
 
     return Contract(
         id="transport.provider_well_formed",

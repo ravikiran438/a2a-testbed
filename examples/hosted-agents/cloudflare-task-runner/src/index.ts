@@ -1248,11 +1248,10 @@ export default {
       });
     }
 
-    const isJsonRpcPath =
-      url.pathname === "/" ||
-      url.pathname === "" ||
-      url.pathname === "/a2a/v1" ||
-      url.pathname === "/a2a/v1/";
+    // JSON-RPC only at the endpoint the AgentCard advertises (the root).
+    // Every other path is 404, so a client that ignores the card's
+    // endpoint fails loudly instead of passing by accident.
+    const isJsonRpcPath = url.pathname === "/";
     if (req.method !== "POST" || !isJsonRpcPath) {
       return new Response("Not Found", {
         status: 404,

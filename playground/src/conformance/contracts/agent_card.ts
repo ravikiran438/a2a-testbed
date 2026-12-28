@@ -86,6 +86,9 @@ export const agentCardSkillAttributes: Contract = {
   async verify(agentUrl) {
     const { body } = await fetchCard(agentUrl);
     const skills = (body as { skills?: unknown }).skills;
+    // A missing or empty list is reported by agent_card_required_fields,
+    // duplicate ids by agent_card_skill_id_unique.
+    if (skills == null) return;
     assert(Array.isArray(skills), 'skills MUST be an array');
     skills.forEach((s, i) => {
       assert(s && typeof s === 'object', `skills[${i}] MUST be an object`);
@@ -99,7 +102,7 @@ export const agentCardSkillAttributes: Contract = {
         typeof sk.description === 'string' && sk.description,
         `skills[${i}].description REQUIRED, non-empty string`,
       );
-      assert(Array.isArray(sk.tags), `skills[${i}].tags REQUIRED, array (may be empty)`);
+      assert(Array.isArray(sk.tags) && sk.tags.length >= 1, `skills[${i}].tags MUST have ≥1 entry`);
     });
   },
 };
@@ -167,15 +170,21 @@ export const agentCardSupportedInterfaces: Contract = {
   async verify(agentUrl) {
     const { body } = await fetchCard(agentUrl);
     const interfaces = cardToV10(body).supportedInterfaces;
+    // A missing or empty list is reported by agent_card_required_fields.
+    if (interfaces == null) return;
     assert(Array.isArray(interfaces), 'supportedInterfaces MUST be an array');
     interfaces.forEach((entry, i) => {
       assert(entry && typeof entry === 'object', `supportedInterfaces[${i}] MUST be an object`);
       const e = entry as Record<string, unknown>;
+      assert(typeof e.url === 'string' && e.url, `supportedInterfaces[${i}].url REQUIRED`);
       assert(
         typeof e.protocolBinding === 'string' && e.protocolBinding,
         `supportedInterfaces[${i}].protocolBinding REQUIRED`,
       );
-      assert(typeof e.url === 'string' && e.url, `supportedInterfaces[${i}].url REQUIRED`);
+      assert(
+        e.protocolBinding === e.protocolBinding.toUpperCase(),
+        `supportedInterfaces[${i}].protocolBinding=${JSON.stringify(e.protocolBinding)} should be uppercase`,
+      );
     });
   },
 };
@@ -335,12 +344,11 @@ export const providerWellFormed: Contract = {
       typeof p.organization === 'string' && p.organization,
       'provider.organization is REQUIRED when provider is present',
     );
-    if (p.url != null) {
-      assert(
-        typeof p.url === 'string' && p.url && isAbsoluteUrl(p.url),
-        `provider.url ${JSON.stringify(p.url)} MUST be an absolute URL`,
-      );
-    }
+    assert(
+      typeof p.url === 'string' && p.url,
+      'provider.url is REQUIRED when provider is present (§4.4.2)',
+    );
+    assert(isAbsoluteUrl(p.url), `provider.url ${JSON.stringify(p.url)} MUST be an absolute URL`);
   },
 };
 

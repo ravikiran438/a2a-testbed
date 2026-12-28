@@ -1002,6 +1002,7 @@
 }
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 4px;
 }
@@ -1541,6 +1542,10 @@
   color: #0f172a;
 }
 .how-code {
+  /* Long command lines scroll inside the block instead of widening the
+     page on narrow screens. */
+  max-width: 100%;
+  overflow-x: auto;
   margin: 8px 0 0 0;
   background: #0f172a;
   color: #e2e8f0;

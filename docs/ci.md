@@ -209,3 +209,11 @@ waits for the delivery, so it needs a receiver the agent can reach:
 
 If the receiver cannot be reached, the contract is skipped with the reason
 rather than failed: a broken test rig is not evidence against the agent.
+
+The hosted receiver is a free, best-effort service with per-IP rate limits
+(60 requests a minute) and webhooks kept for an hour. It suits occasional
+sweeps of remote agents. For CI that runs on every push across many
+branches, or for agents on private networks, run your own receiver: deploy
+`examples/hosted-agents/cloudflare-push-receiver/` to your own Cloudflare
+account, or any server with the two routes above, and pass its URL as
+`push-receiver`.

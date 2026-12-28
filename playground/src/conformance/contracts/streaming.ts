@@ -11,6 +11,7 @@ import {
   pushSetParams,
   webhookTaskId,
 } from '../dialect';
+import { rpcEndpoint } from '../transport';
 import type { Contract } from '../types';
 import {
   AgentProbe,
@@ -36,7 +37,6 @@ import {
   VALID_TASK_STATES,
 } from './_task_helpers';
 
-const RPC_PATH = '/a2a/v1/';
 const TS_VALID = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 function maybeAssert(cond: unknown, message: string): asserts cond {
@@ -65,7 +65,7 @@ export const streamingResponseContentType: Contract = {
   async verify(agentUrl) {
     const probe = await streamingProbe(agentUrl);
     if (typeof probe === 'string') return probe;
-    const res = await fetch(agentUrl.replace(/\/$/, '') + RPC_PATH, {
+    const res = await fetch((await rpcEndpoint(agentUrl)).url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...probe.headers() },
       body: JSON.stringify({
@@ -347,7 +347,7 @@ export const subscribeReturnsStream: Contract = {
     if (typeof probe === 'string') return probe;
     const seed = await runningTask(probe);
     if (typeof seed === 'string') return seed;
-    const res = await fetch(agentUrl.replace(/\/$/, '') + RPC_PATH, {
+    const res = await fetch((await rpcEndpoint(agentUrl)).url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...probe.headers() },
       body: JSON.stringify({

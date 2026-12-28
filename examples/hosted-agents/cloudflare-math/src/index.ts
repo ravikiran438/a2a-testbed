@@ -388,15 +388,10 @@ export default {
       });
     }
 
-    // JSON-RPC. Accept both the bare root and the A2A 1.0 conventional
-    // path (`/a2a/v1/`, with or without trailing slash). The testbed's
-    // default transport posts to `<agent_url>/a2a/v1/`; ad-hoc curl
-    // testers hitting the root URL work too.
-    const isJsonRpcPath =
-      url.pathname === "/" ||
-      url.pathname === "" ||
-      url.pathname === "/a2a/v1" ||
-      url.pathname === "/a2a/v1/";
+    // JSON-RPC only at the endpoint the AgentCard advertises (the root).
+    // Every other path is 404, so a client that ignores the card's
+    // endpoint fails loudly instead of passing by accident.
+    const isJsonRpcPath = url.pathname === "/";
     if (req.method === "POST" && isJsonRpcPath) {
       // Per-IP rate limit. Cloudflare populates `cf-connecting-ip`
       // on every inbound request; we fall back to a constant when

@@ -36,7 +36,8 @@ the animation-only path. The execution model:
 
 1. The playground builds an A2A 1.0 JSON-RPC `message/send` envelope
    from the step's `message:` text.
-2. It POSTs the envelope to `<agent.url>/a2a/v1/`.
+2. It POSTs the envelope to the JSON-RPC endpoint the agent's card
+   advertises (`/a2a/v1/` if the card lists none).
 3. It evaluates the step's `expect` block against the raw response:
    - `response_status: '2xx'` (or an exact code) — checked against
      the HTTP status.

@@ -32,8 +32,8 @@ def make_agent_card_supported_interfaces_contract(transport: Transport, agent_ur
         # 0.3 cards (top-level url / preferredTransport) are checked in the
         # 1.0 layout, converted by the a2a-sdk compat layer.
         body = card_to_v10_json(json.loads(resp.text))
+        # An empty or missing list is reported by agent_card_required_fields.
         interfaces = body.get("supportedInterfaces") or []
-        assert len(interfaces) >= 1, "supportedInterfaces MUST have at least one entry per §4.4.1"
 
         for i, iface in enumerate(interfaces):
             assert isinstance(iface, dict), f"supportedInterfaces[{i}] MUST be a JSON object"

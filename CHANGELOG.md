@@ -7,7 +7,32 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`provider.url` is required when `provider` is present.** A2A 1.0
+  marks both `AgentProvider` fields REQUIRED (§4.4.2); the CLI and the
+  browser validator accepted a provider without a `url`. Cards that omit
+  it now fail `transport.provider_well_formed`.
+- **The browser validator uses the endpoint the AgentCard advertises.**
+  Like the CLI since 0.3.0a4, the playground's sweeps and live scenarios
+  now resolve the JSON-RPC URL from the card instead of `/a2a/v1/`, and a
+  404 or 405 without a JSON-RPC envelope fails as a missing endpoint.
+- **Homepage no longer scrolls sideways on phones.** Long command lines in
+  the code blocks (widest in the "Gate your agent in CI" section) widened
+  the page to 577px on a 375px screen, and the hero buttons did not wrap.
+  Code blocks now scroll inside their own box and the buttons wrap.
+
 ### Added
+
+- **One record of what every card check must say.**
+  `tests/fixtures/card_verdicts.json` holds 23 example cards with the
+  verdict of each of the 15 card contracts. The CLI
+  (`tests/integration/test_card_verdicts.py`) and the browser validator
+  (`playground/src/conformance/cardVerdicts.test.ts`, Vitest, run in CI)
+  are both tested against it, so their rules cannot drift apart. Writing
+  it found four differences, now resolved: see Changed.
+- **Note on the hosted push receiver** in `docs/ci.md`: best-effort, rate
+  limited; heavy CI should run its own.
 
 - **Microsoft .NET A2A client probes** (`probes/microsoft-a2a-client`). A
   Docker-run suite of 44 cases that drives the real
@@ -22,6 +47,18 @@ versions may include breaking changes).
 
 ### Changed
 
+- **Each card defect is reported once.** The CLI's
+  `agent_card_skill_attributes` no longer repeats an empty skills list or
+  duplicate skill ids (owned by `agent_card_required_fields` and
+  `agent_card_skill_id_unique`), and `agent_card_supported_interfaces` no
+  longer repeats an empty interface list. The browser validator now
+  checks, like the CLI, that every skill has at least one tag and that
+  `protocolBinding` is uppercase.
+- **Hosted example agents serve JSON-RPC only where their cards say.**
+  The task runner and math agent answer JSON-RPC at the root URL their
+  AgentCards advertise and 404 elsewhere, including `/a2a/v1/`, so a
+  client that ignores the card fails against them. a2a-testbed 0.3.0a3
+  and earlier probe `/a2a/v1/`; use 0.3.0a4 or later against them.
 - **GitHub Action and workflows off the deprecated Node 20 runtime.** The
   Action's `setup-uv` step moves to `astral-sh/setup-uv` v10.4.2, pinned by
   commit (setup-uv no longer publishes moving major tags), and the

@@ -36,7 +36,7 @@ import {
   textMessage,
 } from './conformance/dialect';
 import { CHUNK_SIZE, runConformanceChunk, summarize } from './conformance/runner';
-import { setPinnedProtocolVersion } from './conformance/transport';
+import { rpcEndpoint, setPinnedProtocolVersion } from './conformance/transport';
 import type { ContractResult } from './conformance/types';
 import { HomePage } from './HomePage';
 import { Inspector, type InspectorTarget, type StepRunResult } from './Inspector';
@@ -323,7 +323,7 @@ async function executeExternalStep(
       ? (step.message as { content: string }).content
       : step.action;
 
-  const endpoint = `${agentUrl.replace(/\/$/, '')}/a2a/v1/`;
+  const { url: endpoint } = await rpcEndpoint(agentUrl);
   const dialect = await agentDialect(agentUrl);
   const post = (d: Dialect) =>
     fetch(endpoint, {
