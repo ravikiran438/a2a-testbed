@@ -24,6 +24,9 @@ import functools
 from collections.abc import Iterable
 from typing import Any, Optional
 
+from a2a_testbed.contracts.transport.grpc_error_info import (
+    make_grpc_error_info_contract,
+)
 from a2a_testbed.contracts.transport.rest_content_type import (
     make_rest_content_type_contract,
 )
@@ -256,8 +259,20 @@ JSONRPC_ONLY = frozenset(
 )
 
 
-def _binding_gate(contract: Contract, transport: Transport) -> Contract:
-    """Skip a JSON-RPC-only contract when the sweep speaks HTTP+JSON.
+#: Rules about the Server-Sent Events response of the HTTP bindings
+#: (§3.1.2): a gRPC stream has no Content-Type to check.
+SSE_ONLY = frozenset(
+    {
+        "transport.streaming_response_content_type",
+        "transport.subscribe_returns_stream",
+    }
+)
+
+
+def _binding_gate(
+    contract: Contract, transport: Transport, applies: frozenset[str], why: str
+) -> Contract:
+    """Skip a binding-specific contract when the sweep speaks another binding.
 
     The binding is read when the contract runs: a live sweep picks it
     from the AgentCard after the contracts are built."""
@@ -265,8 +280,8 @@ def _binding_gate(contract: Contract, transport: Transport) -> Contract:
 
     @functools.wraps(inner)
     async def verify(*args: Any, **kwargs: Any) -> Any:
-        if transport.binding != "JSONRPC":
-            return f"skipped — a JSON-RPC binding rule (§9); swept over {transport.binding}"
+        if transport.binding not in applies:
+            return f"skipped — {why}; swept over {transport.binding}"
         return await inner(*args, **kwargs)
 
     return dataclasses.replace(contract, verify_fn=verify)
@@ -274,10 +289,16 @@ def _binding_gate(contract: Contract, transport: Transport) -> Contract:
 
 def transport_contracts(transport: Transport, agent_url: str) -> list[Contract]:
     """Build every spec-derived transport contract for one agent."""
-    return [
-        _binding_gate(c, transport) if c.id in JSONRPC_ONLY else c
-        for c in _all_transport_contracts(transport, agent_url)
-    ]
+    out = []
+    for c in _all_transport_contracts(transport, agent_url):
+        if c.id in JSONRPC_ONLY:
+            c = _binding_gate(c, transport, frozenset({"JSONRPC"}), "a JSON-RPC binding rule (§9)")
+        elif c.id in SSE_ONLY:
+            c = _binding_gate(
+                c, transport, frozenset({"JSONRPC", "HTTP+JSON"}), "an HTTP streaming (SSE) rule"
+            )
+        out.append(c)
+    return out
 
 
 def _all_transport_contracts(transport: Transport, agent_url: str) -> list[Contract]:
@@ -364,6 +385,8 @@ def _all_transport_contracts(transport: Transport, agent_url: str) -> list[Contr
         # HTTP+JSON binding (§11); skipped for JSON-RPC sweeps
         make_rest_error_info_contract(transport, agent_url),
         make_rest_content_type_contract(transport, agent_url),
+        # gRPC binding (§10); skipped for other sweeps
+        make_grpc_error_info_contract(transport, agent_url),
     ]
 
 

@@ -33,6 +33,7 @@ from a2a_testbed.transport.dialect import Dialect
 #: AgentInterface.protocolBinding values (§4.4.6).
 JSONRPC = "JSONRPC"
 HTTP_JSON = "HTTP+JSON"
+GRPC = "GRPC"
 
 # ---------------------------------------------------------------------------
 # AgentProbe: dialect-aware client for one agent under test
@@ -55,6 +56,8 @@ class AgentProbe:
     dialect: Dialect = d.CURRENT
     #: Over HTTP+JSON: status, contentType and raw body of the last call.
     last_http: dict[str, Any] = field(default_factory=dict)
+    #: Over gRPC: status code name, ErrorInfo reason and domain of the last call.
+    last_grpc: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     async def create(cls, transport: Transport, agent_url: str) -> AgentProbe:
@@ -80,6 +83,15 @@ class AgentProbe:
     def is_rest(self) -> bool:
         """Swept over the HTTP+JSON binding (§11) rather than JSON-RPC."""
         return self.transport.binding == HTTP_JSON
+
+    @property
+    def is_grpc(self) -> bool:
+        """Swept over the gRPC binding (§10)."""
+        return self.transport.binding == GRPC
+
+    @property
+    def is_jsonrpc(self) -> bool:
+        return not (self.is_rest or self.is_grpc)
 
     def headers(self) -> dict[str, str]:
         return {"content-type": "application/json", **d.request_headers(self.dialect)}
@@ -126,6 +138,16 @@ class AgentProbe:
         dialect's headers (e.g. a different ``A2A-Version``).
         """
         merged = {**d.request_headers(self.dialect), **(headers or {})}
+        if self.is_grpc:
+            from a2a_testbed.contracts.transport import _grpc
+
+            try:
+                envelope, self.last_grpc = await _grpc.grpc_call(
+                    self.rpc_url, op, params, headers=merged, timeout=timeout
+                )
+            except _grpc.ServiceMissing as exc:
+                raise EndpointMissing(str(exc)) from exc
+            return envelope
         if self.is_rest:
             from a2a_testbed.contracts.transport import _rest
 
@@ -167,6 +189,21 @@ class AgentProbe:
         max_events: int = 50,
     ) -> list[dict[str, Any]]:
         """Raw parsed SSE ``data:`` payloads, before any unwrapping."""
+        if self.is_grpc:
+            from a2a_testbed.contracts.transport import _grpc
+
+            try:
+                return await _grpc.grpc_stream_frames(
+                    self.rpc_url,
+                    op,
+                    params,
+                    timeout=timeout,
+                    max_events=max_events,
+                    headers=d.request_headers(self.dialect),
+                    stream_error=SseFormatError,
+                )
+            except _grpc.ServiceMissing as exc:
+                raise EndpointMissing(str(exc)) from exc
         if self.is_rest:
             from a2a_testbed.contracts.transport import _rest
 

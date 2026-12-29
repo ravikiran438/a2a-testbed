@@ -30,7 +30,9 @@ from a2a_testbed.transport import A2ATransport
 from a2a_testbed.transport import dialect as d
 from a2a_testbed.transport.endpoint import (
     BINDING_CHOICES,
+    GRPC,
     HTTP_JSON,
+    JSONRPC,
     choose_binding,
     resolve_rpc_endpoint,
 )
@@ -119,7 +121,16 @@ async def run_sweep(
     transport = A2ATransport(protocol_version=protocol_version)
     resolved = resolve_push_receiver(push_receiver, agent_url)
     if rpc_url:  # validate before touching the network
-        resolve_rpc_endpoint(agent_url, {}, d.CURRENT, "", override=rpc_url)
+        # Under --binding auto, only a host:port value can be a gRPC target.
+        hostport = "://" not in rpc_url and not rpc_url.startswith("/") and ":" in rpc_url
+        resolve_rpc_endpoint(
+            agent_url,
+            {},
+            d.CURRENT,
+            "",
+            override=rpc_url,
+            binding=BINDING_CHOICES[binding] or (GRPC if hostport else JSONRPC),
+        )
     descriptions = _descriptions(transport, agent_url)
     if only is not None:
         only = list(only)
@@ -132,11 +143,17 @@ async def run_sweep(
 
     probe = await AgentProbe.create(transport, agent_url)
     chosen = choose_binding(probe.card, probe.dialect, BINDING_CHOICES[binding])
-    if chosen == HTTP_JSON and probe.dialect is not d.Dialect.V1_0:
+    if chosen != JSONRPC and probe.dialect is not d.Dialect.V1_0:
+        name = "HTTP+JSON" if chosen == HTTP_JSON else "gRPC"
         raise ValueError(
-            "HTTP+JSON sweeps cover A2A 1.0 agents; this agent is probed as A2A "
+            f"{name} sweeps cover A2A 1.0 agents; this agent is probed as A2A "
             f"{probe.dialect.value} (use --binding jsonrpc)"
         )
+    if chosen == GRPC:
+        from a2a_testbed.contracts.transport import _grpc
+
+        if not _grpc.available():
+            raise ValueError(_grpc.INSTALL_HINT)
     endpoint = resolve_rpc_endpoint(
         agent_url,
         probe.card,

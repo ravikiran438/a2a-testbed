@@ -1164,7 +1164,8 @@ def conformance_cmd(
         "--binding",
         help=(
             "Protocol binding to sweep: 'auto' (JSON-RPC when the AgentCard offers it, "
-            "else HTTP+JSON when it offers that), 'jsonrpc' or 'http-json'."
+            "else HTTP+JSON, else gRPC), 'jsonrpc', 'http-json' or 'grpc' (needs the "
+            "grpc extra: pip install 'a2a-testbed[grpc]')."
         ),
     ),
     rpc_url: str | None = typer.Option(
@@ -1264,6 +1265,8 @@ def conformance_cmd(
         )
         if report.binding == "HTTP+JSON":
             console.print(f"HTTP+JSON base URL: {report.rpc_endpoint}")
+        elif report.binding == "GRPC":
+            console.print(f"gRPC target: {report.rpc_endpoint}")
         else:
             console.print(f"RPC endpoint: {report.rpc_endpoint}")
     _emit(

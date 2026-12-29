@@ -64,7 +64,7 @@ pip install -e ".[test]"
 a2a-testbed run examples/scenarios/three_party_consent.yaml
 
 # 2. Run a live A2A transport-contract sweep against any deployed
-#    agent. 65 spec-derived contracts; cites the spec section for
+#    agent. 66 spec-derived contracts; cites the spec section for
 #    each row. Use for your own Cloudflare/Lambda/GKE deployments.
 #    Probes in the version the agent's card advertises (1.0, or 0.3
 #    for legacy cards); --protocol-version 0.3 sweeps the legacy
@@ -220,7 +220,7 @@ a2a-testbed/
 │   ├── runtimes/        (python_inproc, python_subproc, go, nodejs, java, external)
 │   ├── network/         (multitenant — sim mode; perprocess — realistic mode)
 │   ├── transport/       (Transport protocol abstraction + A2ATransport)
-│   ├── contracts/       (68 spec-derived A2A conformance contracts: 65 transport + 3 network + runner)
+│   ├── contracts/       (69 spec-derived A2A conformance contracts: 66 transport + 3 network + runner)
 │   ├── manifest/        (ExtensionManifest types, generator, store, validator)
 │   ├── extensions/      (MCP delegation glue for richer semantic validation)
 │   ├── vendors/         (AgentCard dialect framework + A2A native checker)

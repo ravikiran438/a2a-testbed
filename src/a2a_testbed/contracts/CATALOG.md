@@ -26,8 +26,8 @@ semantics.
 ## Coverage
 
 A full sweep of the A2A spec produced ~81 testable conformance
-requirements across 13 categories. The current bundle covers **68**:
-65 transport contracts spanning AgentCard discovery + structure,
+requirements across 13 categories. The current bundle covers **69**:
+66 transport contracts spanning AgentCard discovery + structure,
 extension declarations, signatures, versioning and version
 negotiation, transport-level
 security, JSON serialization, JSON-RPC envelope/error semantics,
@@ -264,6 +264,16 @@ framing, `error.data` types, advertised method names) skip instead.
 |---|---|---|
 | `transport.rest_error_info` | §11.6, §5.4 | `GET /tasks/{unknown}` answers 404 with a `google.rpc.Status` body whose `error.code` equals the HTTP status and whose `details` hold a `google.rpc.ErrorInfo` (reason `TASK_NOT_FOUND`, domain `a2a-protocol.org`) |
 | `transport.rest_content_type` | §11.1 | Responses use `application/a2a+json` (SHOULD; plain `application/json` is a deviation, non-JSON fails) |
+
+### gRPC binding
+
+Run when a sweep speaks gRPC (`--binding grpc`, or `auto` with a card
+that offers only a `GRPC` interface; needs the `grpc` extra). The nine
+JSON-RPC rules and the two SSE rules skip instead.
+
+| Contract id | Spec section | Notes |
+|---|---|---|
+| `transport.grpc_error_info` | §10.6, §5.4 | `GetTask` for an unknown id fails with `NOT_FOUND`, and the `grpc-status-details-bin` trailer holds a `google.rpc.ErrorInfo` (reason `TASK_NOT_FOUND`, domain `a2a-protocol.org`) |
 
 ### Network contracts (original to a2a-testbed)
 

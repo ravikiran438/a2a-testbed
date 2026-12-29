@@ -26,7 +26,7 @@ def make_rest_content_type_contract(transport: Transport, agent_url: str) -> Con
     async def verify() -> str | None:
         probe = await AgentProbe.create(transport, agent_url)
         if not probe.is_rest:
-            return "skipped — swept over JSON-RPC; §11.1 is the HTTP+JSON media type"
+            return f"skipped — swept over {transport.binding}; §11.1 is the HTTP+JSON media type"
         envelope = await probe.call("send", probe.send_params("content-type probe"), timeout=10.0)
         http = probe.last_http
         ctype = str(http.get("contentType") or "").split(";")[0].strip().lower()

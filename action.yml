@@ -43,7 +43,7 @@ inputs:
   binding:
     description: >-
       Protocol binding to sweep: auto (JSON-RPC when the card offers it, else
-      HTTP+JSON when it offers that), jsonrpc or http-json.
+      HTTP+JSON, else gRPC), jsonrpc, http-json or grpc.
     required: false
     default: auto
   rpc-url:

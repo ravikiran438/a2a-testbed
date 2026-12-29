@@ -5,7 +5,7 @@ Two checks, one tool:
 | Check | Needs | Catches |
 |---|---|---|
 | `lint-card <file>` | the AgentCard JSON only | malformed cards: missing fields, duplicate skill ids, non-HTTPS URLs, bad version strings, signatures that don't verify… (16 card contracts) |
-| `conformance <url>` | a running agent | everything above plus the wire: version negotiation, JSON-RPC envelopes, error codes, tasks, streaming, subscribe, push, over JSON-RPC or HTTP+JSON (65 contracts) |
+| `conformance <url>` | a running agent | everything above plus the wire: version negotiation, JSON-RPC envelopes, error codes, tasks, streaming, subscribe, push, over JSON-RPC, HTTP+JSON or gRPC (66 contracts) |
 
 Both cite the A2A spec section for every row and share contract ids, so a
 finding reads the same whether it came from the lint job or the live sweep.
@@ -80,7 +80,7 @@ fired".
 | `strict` | `false` | Soft-pass deviations (right behavior, wrong error code) fail too. |
 | `protocol-version` | card's | Probe as `1.0` or `0.3`. |
 | `push-receiver` | `auto` | `auto`, `local`, `hosted`, `off`, or a receiver URL. |
-| `binding` | `auto` | `auto`, `jsonrpc` or `http-json`. See [HTTP+JSON agents](#httpjson-agents). |
+| `binding` | `auto` | `auto`, `jsonrpc`, `http-json` or `grpc`. See [HTTP+JSON and gRPC agents](#httpjson-and-grpc-agents). |
 | `rpc-url` | from the card | JSON-RPC endpoint (or HTTP+JSON base URL) to probe. See [Which endpoint is probed](#which-endpoint-is-probed). |
 | `card-jwks` | | Trusted public keys for AgentCard signatures: a JWKS file, an https URL, or the JWKS JSON. Without it, a signature is verified only when its header names a `jku`. |
 | `tck` | `false` | Also run the official A2A TCK against `url`. See [Official suites](#official-suites-in-the-same-job). |
@@ -286,16 +286,16 @@ A URL that answers 404 or 405 without a JSON-RPC envelope fails every
 check that calls it with `no JSON-RPC endpoint at ...`, rather than
 counting as the agent refusing an operation.
 
-## HTTP+JSON agents
+## HTTP+JSON and gRPC agents
 
-A2A 1.0 agents can serve the HTTP+JSON binding (§11) instead of, or as
-well as, JSON-RPC. `--binding` (Action input `binding`) picks which one a
-sweep speaks:
+A2A 1.0 agents can serve the HTTP+JSON (§11) or gRPC (§10) binding
+instead of, or as well as, JSON-RPC. `--binding` (Action input `binding`)
+picks which one a sweep speaks:
 
 - **`auto`** (default): JSON-RPC when the card lists a `JSONRPC`
-  interface, otherwise HTTP+JSON when it lists an `HTTP+JSON` one.
-- **`jsonrpc`** or **`http-json`**: that binding, for an agent that
-  offers both.
+  interface, otherwise HTTP+JSON, otherwise gRPC.
+- **`jsonrpc`**, **`http-json`** or **`grpc`**: that binding, for an agent
+  that offers several.
 
 Over HTTP+JSON the interface `url` is the base of the REST routes
 (`POST {url}/message:send`, `GET {url}/tasks/{id}`, ...), chosen and
@@ -313,8 +313,20 @@ overridden (`--rpc-url`) exactly as above; the header prints
   A2A codes, so `TASK_NOT_FOUND` satisfies the same task-not-found checks
   as `-32001` does on JSON-RPC.
 
-HTTP+JSON sweeps cover A2A 1.0 agents. The browser validator on the
-website sweeps JSON-RPC only.
+Over **gRPC** the sweep calls the `A2AService` with the a2a-sdk's stubs,
+sending service parameters such as `a2a-version` as metadata (§10.2). The
+interface `url` is the channel target: a2a.proto asks for an absolute URL
+(`https://grpc.example.com/a2a`; `http://` means plaintext), and the
+common `host:port` form is accepted too, though
+`transport.agent_card_url_well_formed` reports it. A card naming another
+host is swept on the swept host at the card's port. The JSON-RPC rules and
+the two SSE rules (`streaming_response_content_type`,
+`subscribe_returns_stream`) skip, and `transport.grpc_error_info` checks
+that errors carry an `ErrorInfo` detail at the §5.4 status code. gRPC needs
+`grpcio`: `pip install 'a2a-testbed[grpc]'` (the Action installs it).
+
+HTTP+JSON and gRPC sweeps cover A2A 1.0 agents. The browser validator on
+the website sweeps JSON-RPC only.
 
 ## Push receivers
 

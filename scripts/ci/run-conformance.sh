@@ -18,12 +18,14 @@ if [ -z "$url" ] && [ -z "$card" ] && [ -z "$mcp_url" ]; then
 fi
 
 if [ -n "${INPUT_PACKAGE:-}" ]; then
-  tool=(uvx --quiet --from "$INPUT_PACKAGE" a2a-testbed)
+  tool=(uvx --quiet --with grpcio --from "$INPUT_PACKAGE" a2a-testbed)
 else
   # Build from the action's own checkout, so the tool always matches the
   # action ref. [tool.uv] cache-keys in pyproject.toml make uv rebuild it
   # whenever the sources change.
-  tool=(uvx --quiet --from "${ACTION_PATH:?ACTION_PATH not set}" a2a-testbed)
+  # grpcio lets the sweep speak gRPC to an agent whose card offers only
+  # that binding (or with binding: grpc).
+  tool=(uvx --quiet --with grpcio --from "${ACTION_PATH:?ACTION_PATH not set}" a2a-testbed)
 fi
 
 # One directory per invocation, so two uses of the action in a job do not

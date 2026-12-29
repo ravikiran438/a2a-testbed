@@ -120,6 +120,7 @@ def _card(
     rpc_path: str = RPC_PATH,
     kind: str = "task",
     binding: str = "JSONRPC",
+    interface_url: str | None = None,
 ) -> AgentCard:
     with_task = kind == "task"
     return AgentCard(
@@ -128,7 +129,7 @@ def _card(
         version="1.0.0",
         supported_interfaces=[
             AgentInterface(
-                url=base_url.rstrip("/") + rpc_path,
+                url=interface_url or base_url.rstrip("/") + rpc_path,
                 protocol_binding=binding,
                 protocol_version=version,
             )
@@ -184,6 +185,7 @@ def build_sdk_agent(
     rpc_path: str = RPC_PATH,
     kind: str = "task",
     binding: str = "JSONRPC",
+    grpc_address: str = "url",
 ) -> Starlette:
     """A Starlette app serving an a2a-sdk agent in the given protocol version.
 
@@ -197,15 +199,26 @@ def build_sdk_agent(
 
     ``binding="HTTP+JSON"`` serves the SDK's REST routes (§11) under
     ``rpc_path`` instead, for A2A 1.0 only, and advertises that interface.
+
+    ``binding="GRPC"`` runs the SDK's ``GrpcHandler`` on a grpc.aio server
+    on its own loopback port for the app's lifetime (A2A 1.0 only) and
+    advertises it as ``http://127.0.0.1:<port>`` (``grpc_address="url"``,
+    the absolute-URL form a2a.proto requires) or ``127.0.0.1:<port>``
+    (``"hostport"``, a common non-spec form); the app serves the card.
     """
     if kind not in KINDS:
         raise ValueError(f"unknown oracle kind {kind!r}")
     versions = ("1.0", "0.3") if protocol_version == "dual" else (protocol_version,)
-    if binding not in ("JSONRPC", "HTTP+JSON"):
+    if binding not in ("JSONRPC", "HTTP+JSON", "GRPC"):
         raise ValueError(f"unknown oracle binding {binding!r}")
-    if binding == "HTTP+JSON" and protocol_version != "1.0":
-        raise ValueError("the HTTP+JSON oracle serves A2A 1.0 only")
-    card = _card(base_url, versions, rpc_path, kind, binding)
+    if binding != "JSONRPC" and protocol_version != "1.0":
+        raise ValueError(f"the {binding} oracle serves A2A 1.0 only")
+    grpc_port = free_port() if binding == "GRPC" else None
+    interface_url = None
+    if grpc_port is not None:
+        hostport = f"127.0.0.1:{grpc_port}"
+        interface_url = hostport if grpc_address == "hostport" else f"http://{hostport}"
+    card = _card(base_url, versions, rpc_path, kind, binding, interface_url)
     push_store = InMemoryPushNotificationConfigStore()
     handler = DefaultRequestHandler(
         agent_executor=EchoOverTimeExecutor() if kind == "task" else MessageReplyExecutor(),
@@ -215,7 +228,9 @@ def build_sdk_agent(
         push_sender=BasePushNotificationSender(httpx.AsyncClient(timeout=5.0), push_store),
     )
     legacy_only = protocol_version.startswith("0.")
-    if binding == "HTTP+JSON":
+    if binding == "GRPC":
+        routes = []
+    elif binding == "HTTP+JSON":
         routes = create_rest_routes(handler, path_prefix=rpc_path.rstrip("/"))
     else:
         routes = create_jsonrpc_routes(
@@ -232,7 +247,25 @@ def build_sdk_agent(
         # First: the SDK's REST routes end in a catch-all /{tenant} mount
         # that would otherwise swallow the well-known card path.
         routes[:0] = create_agent_card_routes(_signed(card), card_url=CARD_PATH)
-    return Starlette(routes=routes)
+    if grpc_port is None:
+        return Starlette(routes=routes)
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_app: Starlette) -> AsyncIterator[None]:
+        import grpc
+        from a2a.server.request_handlers.grpc_handler import GrpcHandler
+        from a2a.types import a2a_pb2_grpc
+
+        server = grpc.aio.server()
+        a2a_pb2_grpc.add_A2AServiceServicer_to_server(GrpcHandler(handler), server)
+        server.add_insecure_port(f"127.0.0.1:{grpc_port}")
+        await server.start()
+        try:
+            yield
+        finally:
+            await server.stop(grace=None)
+
+    return Starlette(routes=routes, lifespan=lifespan)
 
 
 def free_port() -> int:

@@ -31,7 +31,7 @@ def make_rest_error_info_contract(transport: Transport, agent_url: str) -> Contr
     async def verify() -> str | None:
         probe = await AgentProbe.create(transport, agent_url)
         if not probe.is_rest:
-            return "skipped — swept over JSON-RPC; §11.6 is the HTTP+JSON error format"
+            return f"skipped — swept over {transport.binding}; §11.6 is the HTTP+JSON error format"
         task_id = f"no-such-task-{uuid.uuid4().hex}"
         await probe.call("get", {"id": task_id}, timeout=5.0)
         http = probe.last_http

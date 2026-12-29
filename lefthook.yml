@@ -18,4 +18,4 @@ pre-push:
       root: "playground/"
       run: pnpm exec tsc -b
     pytest:
-      run: uv run --extra dev pytest -q
+      run: uv run --extra dev --extra grpc pytest -q

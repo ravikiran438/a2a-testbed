@@ -51,7 +51,7 @@ def make_push_notifications_capability_consistency_contract(
                 url="https://example.invalid/webhook",
             ),
         }
-        if probe.is_rest:
+        if not probe.is_jsonrpc:
             body = await probe.call("push_set", set_request["params"], timeout=5.0)
         else:
             async with httpx.AsyncClient(timeout=5.0) as client:

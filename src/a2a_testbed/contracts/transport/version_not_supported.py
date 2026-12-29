@@ -57,7 +57,7 @@ def make_version_not_supported_contract(transport: Transport, agent_url: str) ->
             "params": probe.send_params("version negotiation probe", context_id=context_id),
         }
         headers = {**probe.headers(), VERSION_HEADER: _UNSUPPORTED_VERSION}
-        if probe.is_rest:
+        if not probe.is_jsonrpc:
             body = await probe.call(
                 "send",
                 req["params"],

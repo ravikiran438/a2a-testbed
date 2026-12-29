@@ -38,6 +38,19 @@ def make_send_message_required_fields_contract(transport: Transport, agent_url: 
             "method": probe.method("send"),
             "params": {"message": message},
         }
+        if probe.is_grpc:
+            # §10.6 / §5.4: a malformed request is INVALID_ARGUMENT.
+            body = await probe.call("send", bad_payload["params"], timeout=5.0)
+            code = probe.last_grpc.get("code")
+            assert "error" in body, (
+                f"malformed {probe.method('send')} produced a result response over gRPC; "
+                "spec §3.1.1 requires REQUIRED fields to be enforced"
+            )
+            assert code == "INVALID_ARGUMENT", (
+                f"malformed {probe.method('send')} was refused with gRPC {code}; a request "
+                "missing REQUIRED fields is INVALID_ARGUMENT (§10.6)"
+            )
+            return
         if probe.is_rest:
             # §11.6: a rejected request is an HTTP error with a Status body.
             body = await probe.call("send", bad_payload["params"], timeout=5.0)

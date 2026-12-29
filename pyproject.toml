@@ -34,6 +34,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Sweeps over the gRPC binding (--binding grpc, or a gRPC-only card).
+grpc = [
+    "a2a-sdk[grpc]>=1.2.2",
+]
 test = [
     "pytest>=8.0",
     "pytest-asyncio>=0.23",

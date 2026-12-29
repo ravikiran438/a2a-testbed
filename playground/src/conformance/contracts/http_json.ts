@@ -1,5 +1,6 @@
-// HTTP+JSON binding contracts (A2A 1.0 §11), twins of the CLI's
-// transport.rest_error_info and transport.rest_content_type.
+// HTTP+JSON (A2A 1.0 §11) and gRPC (§10) binding contracts, twins of the
+// CLI's transport.rest_error_info, transport.rest_content_type and
+// transport.grpc_error_info.
 //
 // The browser validator sweeps the JSON-RPC binding; HTTP+JSON sweeps
 // run in the CLI and the GitHub Action (`--binding`). These entries keep
@@ -18,6 +19,16 @@ export const restErrorInfo: Contract = {
   category: 'transport',
   async verify() {
     return BROWSER_SKIP;
+  },
+};
+
+export const grpcErrorInfo: Contract = {
+  id: 'transport.grpc_error_info',
+  specSection: '§10.6',
+  description: 'gRPC errors carry an A2A google.rpc.ErrorInfo detail and the §5.4 status code.',
+  category: 'transport',
+  async verify() {
+    return 'skipped — browsers cannot speak gRPC; run the CLI with --binding grpc for §10';
   },
 };
 

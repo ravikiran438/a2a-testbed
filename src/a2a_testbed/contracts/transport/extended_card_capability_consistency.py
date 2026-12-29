@@ -46,7 +46,7 @@ def make_extended_card_capability_consistency_contract(
             "method": probe.method("extended_card"),
             "params": {},
         }
-        if probe.is_rest:
+        if not probe.is_jsonrpc:
             body = await probe.call("extended_card", {}, timeout=5.0)
         else:
             async with httpx.AsyncClient(timeout=5.0) as client:

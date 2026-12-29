@@ -19,7 +19,7 @@ from __future__ import annotations
 import pytest
 
 from a2a_testbed.conformance import run_sweep
-from a2a_testbed.contracts.runner import JSONRPC_ONLY
+from a2a_testbed.contracts.runner import JSONRPC_ONLY, SSE_ONLY
 from a2a_testbed.contracts.transport.card_signature import CARD_JWKS_ENV
 from tests.oracles.sdk_agents import ORACLE_JWKS, build_sdk_agent, serve
 
@@ -81,13 +81,29 @@ EXPECTED_DEVIATIONS = {
 }
 
 
-#: HTTP+JSON binding rules (§11): do not apply to a JSON-RPC sweep.
+#: Binding-specific rules (§9, §11, §10): skip under the other bindings.
 REST_ONLY = {"transport.rest_error_info", "transport.rest_content_type"}
+GRPC_ONLY = {"transport.grpc_error_info"}
+
+#: Known a2a-sdk failures, by binding. The SDK's gRPC handler never
+#: validates the A2A-Version metadata (its JSON-RPC and REST dispatchers
+#: do), so a request for version 99.0 is processed instead of refused with
+#: VersionNotSupportedError (§3.6.2).
+EXPECTED_FAILURES = {
+    "GRPC": {"transport.version_not_supported": "processed a request for A2A-Version 99.0"},
+}
 
 
 def expected_skips(version: str, kind: str, binding: str = "JSONRPC") -> set[str]:
     skips = set(NEGATIVE_CAPABILITY if kind == "task" else NEEDS_TASKS_STREAMING_OR_PUSH)
-    skips |= JSONRPC_ONLY if binding == "HTTP+JSON" else REST_ONLY
+    if binding != "JSONRPC":
+        skips |= JSONRPC_ONLY
+    if binding != "HTTP+JSON":
+        skips |= REST_ONLY
+    if binding != "GRPC":
+        skips |= GRPC_ONLY
+    else:
+        skips |= SSE_ONLY
     if version == "0.3":
         skips |= ONLY_IN_1_0
         # The 0.3 oracle serves its card unsigned; 1.0 and dual cards are
@@ -109,27 +125,37 @@ CELLS = [
     ("dual", "message", "/jsonrpc", "JSONRPC"),
     ("1.0", "task", "/api", "HTTP+JSON"),
     ("1.0", "message", "/v1", "HTTP+JSON"),
+    ("1.0", "task", "", "GRPC"),
+    ("1.0", "message", "", "GRPC"),
 ]
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("version, kind, path, binding", CELLS, ids=[" ".join(c) for c in CELLS])
 async def test_every_contract_has_the_expected_result(version, kind, path, binding, monkeypatch):
+    if binding == "GRPC":
+        pytest.importorskip("grpc", reason="gRPC cells need the grpc extra")
     monkeypatch.setenv(CARD_JWKS_ENV, ORACLE_JWKS)
     async with serve(
         lambda base: build_sdk_agent(base, version, rpc_path=path, kind=kind, binding=binding)
     ) as url:
         report = await run_sweep(url, push_receiver="local")
 
-    assert report.rpc_url.rstrip("/") == (url + path).rstrip("/")
+    if binding == "GRPC":
+        assert report.rpc_url.startswith("http://127.0.0.1:")  # its own port
+    else:
+        assert report.rpc_url.rstrip("/") == (url + path).rstrip("/")
     assert "from the AgentCard" in report.rpc_endpoint
     assert report.protocol_version == ("0.3" if version == "0.3" else "1.0")
     assert report.binding == binding
 
     skips = expected_skips(version, kind, binding)
     deviations = EXPECTED_DEVIATIONS.get(version, {})
+    failures = EXPECTED_FAILURES.get(binding, {})
 
     def expected(row) -> bool:
+        if row.id in failures:
+            return row.outcome == "fail" and failures[row.id] in row.result.detail
         if row.id in deviations:
             return row.outcome == "warn" and deviations[row.id] in row.result.detail
         return row.outcome == ("skip" if row.id in skips else "pass")
@@ -138,7 +164,7 @@ async def test_every_contract_has_the_expected_result(version, kind, path, bindi
         row.id: (row.outcome, row.result.detail) for row in report.rows if not expected(row)
     }
     assert not unexpected, unexpected
-    assert report.exit_code == 0
+    assert report.exit_code == (1 if failures else 0)
 
 
 @pytest.mark.asyncio

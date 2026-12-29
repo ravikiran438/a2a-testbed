@@ -64,7 +64,7 @@ def make_iso8601_timestamps_contract(transport: Transport, agent_url: str) -> Co
         )
         probe = await AgentProbe.create(transport, agent_url)
         payload = transport.encode_request(wire, protocol_version=probe.dialect.value)
-        if probe.is_rest:
+        if not probe.is_jsonrpc:
             body = await probe.call("send", payload.get("params"), timeout=5.0)
         else:
             async with httpx.AsyncClient(timeout=5.0) as client:

@@ -362,7 +362,7 @@ def to_markdown(report: SweepReport) -> str:
         "",
         f"`{report.target}` vs. {spec}"
         + (f", probed as A2A {report.protocol_version}" if report.protocol_version else "")
-        + (" over HTTP+JSON" if report.binding == "HTTP+JSON" else ""),
+        + ({"HTTP+JSON": " over HTTP+JSON", "GRPC": " over gRPC"}.get(report.binding or "", "")),
         "",
         f"**{s['pass']}** passed · **{s['warn']}** deviations · **{s['skip']}** skipped · "
         f"**{s['fail']}** failed · **{s['error']}** errors · **{s[ACCEPTED]}** accepted "

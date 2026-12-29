@@ -16,6 +16,17 @@ versions may include breaking changes).
 
 ### Added
 
+- **gRPC agents can be swept.** `--binding grpc` (or `auto` with a card
+  that offers only gRPC) calls the `A2AService` with the a2a-sdk's stubs
+  (A2A 1.0 §10), with `a2a-version` sent as metadata and errors read from
+  the `google.rpc.Status` trailer's `ErrorInfo`, so the existing contracts
+  apply. The JSON-RPC and SSE-specific rules skip, and the new
+  `transport.grpc_error_info` checks the §10.6 error format. Needs the new
+  `grpc` extra (`pip install 'a2a-testbed[grpc]'`); the Action installs
+  it. The oracle matrix gains two cells served by the a2a-sdk's own gRPC
+  server. They record one a2a-sdk failure: its gRPC handler never checks
+  `A2A-Version`, so a request for version 99.0 is processed instead of
+  refused (§3.6.2); its JSON-RPC and REST servers do refuse it.
 - **Client report card.** SDK-neutral client cases
   (`probes/client-cases.json`) check how an A2A client picks an interface
   from an AgentCard (A2A 1.0 §8.3.2: first supported entry in card order,
