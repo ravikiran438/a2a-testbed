@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich.console import Console
@@ -1349,6 +1351,90 @@ def lint_card_cmd(
         step_summary=step_summary,
         sarif_category=sarif_category,
     )
+    raise typer.Exit(code=report.exit_code)
+
+
+def _read_json(path: Path, what: str) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        console.print(f"[red]✗ cannot read {what} {path}: {exc}[/red]")
+        raise typer.Exit(code=2) from exc
+
+
+@app.command(name="exchange-challenge")
+def exchange_challenge_cmd(
+    task: Path = typer.Argument(..., help="JSON file with the task the recipient must answer."),
+    recipient: str = typer.Option(
+        ..., "--recipient", help="Identity of the recipient (e.g. its AgentCard URL)."
+    ),
+    answer: Path = typer.Option(..., "--answer", help="JSON file with the expected answer."),
+    out: Path = typer.Option(Path("challenge.json"), "--out", "-o", help="Challenge to publish."),
+    reveal_out: Path = typer.Option(
+        Path("reveal.json"),
+        "--reveal-out",
+        help="Answer and salt; keep private until the response is frozen.",
+    ),
+) -> None:
+    """Issue a signed-exchange challenge that commits to its answer.
+
+    Writes the challenge (task, recipient, and a salted SHA-256 commitment
+    to the expected answer) and, separately, the reveal. Publish the
+    challenge; publish the reveal only after the recipient's signed
+    response is frozen. See docs/signed-exchange.md.
+    """
+    from a2a_testbed.signed_exchange import new_challenge
+
+    challenge, reveal = new_challenge(
+        _read_json(task, "task"), recipient, _read_json(answer, "answer")
+    )
+    out.write_text(json.dumps(challenge, indent=2) + "\n", encoding="utf-8")
+    reveal_out.write_text(json.dumps(reveal, indent=2) + "\n", encoding="utf-8")
+    console.print(f"challenge {challenge['challengeId']} → {out}; reveal (private) → {reveal_out}")
+
+
+@app.command(name="verify-exchange")
+def verify_exchange_cmd(
+    challenge: Path = typer.Argument(..., help="The challenge JSON."),
+    response: Path = typer.Argument(..., help="The recipient's flattened JWS response JSON."),
+    jwks: Path = typer.Option(..., "--jwks", help="The recipient's public keys (JWKS JSON)."),
+    reveal: Path | None = typer.Option(
+        None, "--reveal", help="The challenger's reveal (answer and salt), once published."
+    ),
+    fmt: str = typer.Option("table", "--format", "-f", help="'table' or 'json'."),
+) -> None:
+    """Verify a signed-exchange response as three separate findings.
+
+    Signature (the response verifies with the recipient's key), binding
+    (it names this challenge and recipient, so a replayed response to
+    another challenge fails) and correctness (its answer equals the
+    committed expected answer; pending until the reveal is given).
+
+    Exit codes: 0 all three pass, 1 any fails, 3 correctness pending,
+    2 unreadable input.
+    """
+    from a2a_testbed.signed_exchange import verify_exchange
+
+    report = verify_exchange(
+        _read_json(challenge, "challenge"),
+        _read_json(response, "response"),
+        _read_json(jwks, "key set"),
+        _read_json(reveal, "reveal") if reveal else None,
+    )
+    if fmt == "json":
+        typer.echo(json.dumps(report.to_json(), indent=2))
+    else:
+        marks = {
+            "pass": "[green]✓[/green]",
+            "fail": "[red]✗[/red]",
+            "pending": "[yellow]…[/yellow]",
+        }
+        for name in ("signature", "binding", "correctness"):
+            finding = getattr(report, name)
+            console.print(f"{marks[finding.status]} {name:<12} {finding.detail}")
+        for note in report.notes:
+            console.print(f"  note: {note}")
+        console.print(f"verdict: {report.verdict}")
     raise typer.Exit(code=report.exit_code)
 
 

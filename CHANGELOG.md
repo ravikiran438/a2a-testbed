@@ -7,6 +7,14 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+## [0.4.0a1] — 2026-12-29
+
+### Fixed
+
+- **`a2a-testbed version` works.** It failed with an ImportError in every
+  earlier release (the package had no `__version__`); it now prints the
+  installed version, and `a2a_testbed.__version__` is set.
+
 ### Changed
 
 - **The website leads with the CI gate.** The homepage headline is now "The CI
@@ -16,6 +24,15 @@ versions may include breaking changes).
 
 ### Added
 
+- **Signed exchanges, verified as three separate findings.** New
+  `exchange-challenge` and `verify-exchange` commands, with
+  docs/signed-exchange.md, for experiments in which a challenger commits
+  to an expected answer (salted SHA-256), an independent recipient
+  returns a flattened JWS over the challenge id, the challenge digest
+  (RFC 8785), its identity and its answer, and anyone can verify
+  signature, binding and correctness apart. A replayed response with a
+  coincidentally right answer fails binding only. Prompted by discussion
+  #3; it is a scenario tool, not an A2A conformance check.
 - **gRPC agents can be swept.** `--binding grpc` (or `auto` with a card
   that offers only gRPC) calls the `A2AService` with the a2a-sdk's stubs
   (A2A 1.0 §10), with `a2a-version` sent as metadata and errors read from
