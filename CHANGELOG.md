@@ -7,6 +7,31 @@ versions may include breaking changes).
 
 ## [Unreleased]
 
+### Added
+
+- **The client report card covers the JavaScript SDK.** A probe runs the
+  shared client cases against `@a2a-js/sdk` 1.3.0 through a recording
+  `fetch`; it follows §8.3.2 in 9 of 10 judged cases. With two A2A 1.0
+  entries for one binding it uses the last instead of the first (and that
+  entry's tenant). The weekly workflow runs it against the pinned and the
+  newest release.
+- **Contracts name the A2A TCK requirements they cover.** A hand-kept
+  mapping (`contracts/tck_mapping.json`, with a snapshot of the TCK's 133
+  requirements at commit 5e6f37c) links 58 of the 66 contracts to the
+  54 TCK requirements they cover in whole or in part. Reports carry the
+  ids (`tck` in `results.json` and in each SARIF rule), and
+  docs/tck-mapping.md lists both directions, including the TCK
+  requirements no contract covers yet.
+- **The Action compares its verdicts with the TCK's.** With `tck: true`
+  and a sweep, the job summary adds where the two agree and where only one
+  of them fails, and `tck/diff.json` holds the rows. A weekly `TCK
+  comparison` workflow runs both against the hosted reference agents.
+
+### Fixed
+
+- `tck-level: ""` now runs every TCK level, as documented; it ran only
+  MUST requirements.
+
 ## [0.4.0a1] — 2026-12-29
 
 ### Fixed

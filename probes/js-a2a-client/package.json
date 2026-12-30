@@ -1,0 +1,15 @@
+{
+  "name": "a2a-testbed-js-client-probe",
+  "private": true,
+  "type": "module",
+  "description": "Runs probes/client-cases.json against the @a2a-js/sdk client.",
+  "scripts": {
+    "probe": "node run_probe.mjs"
+  },
+  "dependencies": {
+    "@a2a-js/sdk": "1.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

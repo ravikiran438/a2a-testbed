@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from a2a_testbed.conformance.baseline import BaselineEntry, BaselineReview
+from a2a_testbed.conformance.tck import tck_ids
 from a2a_testbed.contracts.base import ContractResult, ContractStatus
 from a2a_testbed.spec_meta import load_spec_meta
 
@@ -188,6 +189,7 @@ def to_json(report: SweepReport) -> str:
                 "detail": row.result.detail,
                 "attempts": row.result.attempts,
                 "baseline": _entry_json(row.baseline) if row.baseline else None,
+                "tck": tck_ids(row.id),
             }
             for row in report.rows
         ],
@@ -275,6 +277,7 @@ def to_sarif(report: SweepReport, *, location: str, category: Optional[str] = No
             "properties": {
                 "tags": ["a2a", "conformance"],
                 **({"spec_section": row.result.spec_section} if row.result.spec_section else {}),
+                **({"tck": tck_ids(row.id)} if tck_ids(row.id) else {}),
             },
         }
         for row in rows

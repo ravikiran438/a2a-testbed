@@ -115,7 +115,7 @@ if [ "${INPUT_TCK:-false}" = "true" ]; then
       && uv venv -q --python "${INPUT_TCK_PYTHON:-3.15}" "$tck_dir/.venv" \
       && uv pip install -q --python "$tck_dir/.venv/bin/python" -e "$tck_dir"; then
       tck_args=(--sut-host "$url")
-      [ -n "${INPUT_TCK_LEVEL:-must}" ] && tck_args+=(--level "${INPUT_TCK_LEVEL:-must}")
+      [ -n "${INPUT_TCK_LEVEL-must}" ] && tck_args+=(--level "${INPUT_TCK_LEVEL-must}")
       (cd "$tck_dir" && .venv/bin/python run_tck.py "${tck_args[@]}")
       tck_code=$?
       mkdir -p "$report_dir/tck"
@@ -127,6 +127,9 @@ if [ "${INPUT_TCK:-false}" = "true" ]; then
         tck_code=2
       fi
       python3 "$stages" tck "$report_dir/tck" >> "$summary_file"
+      if [ -s "$report_dir/results.json" ]; then
+        python3 "$stages" diff "$report_dir/results.json" "$report_dir/tck" >> "$summary_file"
+      fi
       codes+=("$tck_code")
     else
       echo "::error::could not fetch or install the A2A TCK at ref $ref"

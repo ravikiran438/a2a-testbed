@@ -81,7 +81,7 @@ cache-keys = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-a2a_testbed = ["py.typed", "spec_pin.toml", "contracts/transport/*.json"]
+a2a_testbed = ["py.typed", "spec_pin.toml", "contracts/*.json", "contracts/transport/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

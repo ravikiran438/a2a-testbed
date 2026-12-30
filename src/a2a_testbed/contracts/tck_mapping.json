@@ -1,0 +1,871 @@
+{
+  "comment": "a2a-testbed transport contract -> A2A TCK requirement ids it covers in whole or in part. requirements is a snapshot of the TCK's requirement list at tck.commit (regenerate with scripts/snapshot_tck_requirements.py). Edit map by hand.",
+  "tck": {
+    "repository": "https://github.com/a2aproject/a2a-tck",
+    "commit": "5e6f37c"
+  },
+  "map": {
+    "transport.well_known_card": [
+      "CARD-DISC-001"
+    ],
+    "transport.agent_card_required_fields": [
+      "CARD-STRUCT-001"
+    ],
+    "transport.agent_card_skill_attributes": [
+      "CARD-STRUCT-001"
+    ],
+    "transport.agent_card_skill_id_unique": [],
+    "transport.agent_card_capabilities_object": [
+      "CARD-STRUCT-001"
+    ],
+    "transport.agent_card_supported_interfaces": [
+      "CARD-PROTO-001",
+      "CARD-PROTO-002"
+    ],
+    "transport.agent_card_preferred_interface": [
+      "CARD-PROTO-001"
+    ],
+    "transport.agent_card_url_well_formed": [
+      "CARD-PROTO-002"
+    ],
+    "transport.provider_well_formed": [
+      "CARD-STRUCT-001"
+    ],
+    "transport.default_modes_distinct": [],
+    "transport.extensions_uri_absolute": [],
+    "transport.extensions_uri_unique": [],
+    "transport.signatures_well_formed": [
+      "CARD-SIGN-003"
+    ],
+    "transport.agent_card_signature_verifies": [
+      "CARD-SIGN-001",
+      "CARD-SIGN-002",
+      "CARD-SIGN-003"
+    ],
+    "transport.agent_card_protocol_version_format": [],
+    "transport.advertised_version_served": [
+      "VER-SERVER-001",
+      "JSONRPC-SVC-001"
+    ],
+    "transport.version_not_supported": [
+      "VER-SERVER-002"
+    ],
+    "transport.agent_card_https_urls": [
+      "AUTH-TLS-001"
+    ],
+    "transport.agent_card_security_schemes": [],
+    "transport.json_camel_case": [
+      "DM-SERIAL-001"
+    ],
+    "transport.iso8601_timestamps": [
+      "DM-SERIAL-003"
+    ],
+    "transport.jsonrpc_envelope": [
+      "JSONRPC-FMT-001"
+    ],
+    "transport.jsonrpc_version_field": [
+      "JSONRPC-FMT-001"
+    ],
+    "transport.jsonrpc_id_echo": [
+      "JSONRPC-FMT-001"
+    ],
+    "transport.jsonrpc_result_xor_error": [
+      "JSONRPC-ERR-001"
+    ],
+    "transport.jsonrpc_error_code_range": [
+      "JSONRPC-ERR-002"
+    ],
+    "transport.method_not_found": [
+      "JSONRPC-ERR-001"
+    ],
+    "transport.send_message_required_fields": [
+      "CORE-ERR-002",
+      "DM-SERIAL-004"
+    ],
+    "transport.send_message_result_shape": [
+      "CORE-SEND-001"
+    ],
+    "transport.error_data_atype": [
+      "JSONRPC-ERR-003"
+    ],
+    "transport.streaming_capability_consistency": [
+      "CORE-CAP-002"
+    ],
+    "transport.push_notifications_capability_consistency": [
+      "CORE-CAP-001"
+    ],
+    "transport.extended_card_capability_consistency": [
+      "CORE-CAP-003"
+    ],
+    "transport.task_id_uuid_format": [
+      "CORE-MULTI-003"
+    ],
+    "transport.task_status_state_enum": [
+      "DM-TASK-002"
+    ],
+    "transport.task_status_timestamp_present": [
+      "DM-STATUS-001",
+      "DM-SERIAL-003"
+    ],
+    "transport.task_history_shape": [
+      "DM-MSG-001"
+    ],
+    "transport.task_artifacts_shape": [
+      "DM-ART-001"
+    ],
+    "transport.tasks_get_returns_task": [
+      "CORE-GET-001"
+    ],
+    "transport.tasks_get_not_found": [
+      "CORE-GET-002"
+    ],
+    "transport.tasks_cancel_sets_canceled": [
+      "CORE-CANCEL-001"
+    ],
+    "transport.tasks_cancel_not_found": [
+      "CORE-CANCEL-003"
+    ],
+    "transport.tasks_list_sorted_desc": [
+      "CORE-LIST-003"
+    ],
+    "transport.task_context_id_echoed": [
+      "CORE-MULTI-002"
+    ],
+    "transport.streaming_response_content_type": [
+      "JSONRPC-SSE-001",
+      "HTTP_JSON-SSE-001"
+    ],
+    "transport.streaming_jsonrpc_framing": [
+      "JSONRPC-SSE-001"
+    ],
+    "transport.streaming_first_event_is_task": [
+      "CORE-STREAM-002",
+      "CORE-STREAM-003"
+    ],
+    "transport.streaming_event_kinds": [
+      "CORE-STREAM-001"
+    ],
+    "transport.streaming_status_update_shape": [
+      "DM-STATUS-001"
+    ],
+    "transport.streaming_artifact_update_shape": [
+      "DM-ART-001"
+    ],
+    "transport.streaming_task_id_consistency": [
+      "CORE-STREAM-003"
+    ],
+    "transport.streaming_terminal_state_closes": [
+      "CORE-STREAM-003"
+    ],
+    "transport.subscribe_returns_stream": [
+      "STREAM-SUB-001"
+    ],
+    "transport.subscribe_replays_state": [
+      "STREAM-SUB-001"
+    ],
+    "transport.subscribe_not_found": [
+      "STREAM-SUB-004"
+    ],
+    "transport.subscribe_capability_required": [
+      "CORE-CAP-002"
+    ],
+    "transport.push_set_persists": [
+      "PUSH-CREATE-001",
+      "PUSH-CREATE-002"
+    ],
+    "transport.push_get_returns_config": [
+      "PUSH-GET-001"
+    ],
+    "transport.push_list_returns_all": [
+      "PUSH-LIST-001"
+    ],
+    "transport.push_delete_removes": [
+      "PUSH-DEL-001"
+    ],
+    "transport.push_set_task_not_found": [],
+    "transport.push_get_task_not_found": [],
+    "transport.push_fires_on_completion": [
+      "PUSH-DELIVER-002",
+      "PUSH-DELIVER-003"
+    ],
+    "transport.rest_error_info": [
+      "HTTP_JSON-ERR-001",
+      "HTTP_JSON-ERR-002",
+      "HTTP_JSON-STATUS-001"
+    ],
+    "transport.rest_content_type": [
+      "HTTP_JSON-SVC-001"
+    ],
+    "transport.grpc_error_info": [
+      "GRPC-ERR-001",
+      "GRPC-ERR-002"
+    ]
+  },
+  "requirements": {
+    "AUTH-INTASK-001": {
+      "section": "7.6.1",
+      "level": "MUST",
+      "title": "Agent MUST use a Task to track operation requiring authorization"
+    },
+    "AUTH-INTASK-002": {
+      "section": "7.6.1",
+      "level": "MUST",
+      "title": "Agent MUST transition to auth_required state"
+    },
+    "AUTH-INTASK-003": {
+      "section": "7.6.1",
+      "level": "MUST",
+      "title": "Agent MUST include status message explaining authorization"
+    },
+    "AUTH-INTASK-004": {
+      "section": "7.6.1",
+      "level": "MUST",
+      "title": "Agent MUST arrange to receive credentials out-of-band"
+    },
+    "AUTH-INTASK-005": {
+      "section": "7.6.1",
+      "level": "SHOULD",
+      "title": "Agent SHOULD maintain active response streams during auth_required"
+    },
+    "AUTH-INTASK-006": {
+      "section": "7.6.1",
+      "level": "SHOULD",
+      "title": "Agent SHOULD support receiving messages during auth_required"
+    },
+    "AUTH-SCOPE-001": {
+      "section": "13.1",
+      "level": "MUST",
+      "title": "Authorization checks on every operation request"
+    },
+    "AUTH-SCOPE-002": {
+      "section": "13.1",
+      "level": "MUST",
+      "title": "Results scoped to caller's authorization boundaries"
+    },
+    "AUTH-SCOPE-003": {
+      "section": "3.3.2",
+      "level": "MUST",
+      "title": "Server must not reveal existence of unauthorized resources"
+    },
+    "AUTH-SERVER-001": {
+      "section": "7.2",
+      "level": "SHOULD",
+      "title": "Clients should verify server TLS certificates"
+    },
+    "AUTH-SERVER-002": {
+      "section": "7.4",
+      "level": "MUST",
+      "title": "Server must authenticate every incoming request"
+    },
+    "AUTH-TLS-001": {
+      "section": "7.1",
+      "level": "MUST",
+      "title": "Production deployments must use encrypted communication"
+    },
+    "AUTH-TLS-002": {
+      "section": "7.1",
+      "level": "SHOULD",
+      "title": "Modern TLS configurations recommended"
+    },
+    "BIND-CUSTOM-001": {
+      "section": "5.8",
+      "level": "SHOULD",
+      "title": "Custom bindings should use URI identifiers in the Agent Card"
+    },
+    "BIND-CUSTOM-002": {
+      "section": "5.8",
+      "level": "MUST",
+      "title": "Breaking custom binding changes use a new URI"
+    },
+    "BIND-EQUIV-001": {
+      "section": "5.1",
+      "level": "MUST",
+      "title": "All supported protocols provide identical functionality"
+    },
+    "BIND-EQUIV-002": {
+      "section": "5.1",
+      "level": "MUST",
+      "title": "All bindings return semantically equivalent results"
+    },
+    "BIND-EQUIV-003": {
+      "section": "5.1",
+      "level": "MUST",
+      "title": "All bindings map errors consistently"
+    },
+    "BIND-EQUIV-004": {
+      "section": "5.1",
+      "level": "MUST",
+      "title": "All bindings support same authentication schemes"
+    },
+    "BIND-FIELD-001": {
+      "section": "5.2",
+      "level": "MUST",
+      "title": "Agents must declare all supported protocols in AgentCard"
+    },
+    "CARD-CACHE-001": {
+      "section": "8.6.1",
+      "level": "SHOULD",
+      "title": "Agent Card endpoint includes Cache-Control header"
+    },
+    "CARD-CACHE-002": {
+      "section": "8.6.1",
+      "level": "SHOULD",
+      "title": "Agent Card endpoint includes ETag header"
+    },
+    "CARD-CACHE-003": {
+      "section": "8.6.1",
+      "level": "MAY",
+      "title": "Agent Card endpoint may include Last-Modified header"
+    },
+    "CARD-CLIENT-001": {
+      "section": "8.3.2",
+      "level": "MUST",
+      "title": "Clients use the selected interface tenant in every request"
+    },
+    "CARD-DISC-001": {
+      "section": "8.1",
+      "level": "MUST",
+      "title": "Agent Card must be available"
+    },
+    "CARD-EXT-001": {
+      "section": "3.1.11",
+      "level": "MUST",
+      "title": "Extended Agent Card requires authentication"
+    },
+    "CARD-EXT-002": {
+      "section": "3.1.11",
+      "level": "MUST",
+      "title": "Extended card not configured returns specific error"
+    },
+    "CARD-PROTO-001": {
+      "section": "8.3",
+      "level": "MUST",
+      "title": "AgentCard must properly declare supported protocols"
+    },
+    "CARD-PROTO-002": {
+      "section": "8.3.1",
+      "level": "MUST",
+      "title": "Each interface must declare transport and URL"
+    },
+    "CARD-SIGN-001": {
+      "section": "8.4.1",
+      "level": "MUST",
+      "title": "Agent Card canonicalized with JCS before signing"
+    },
+    "CARD-SIGN-002": {
+      "section": "8.4.1",
+      "level": "MUST",
+      "title": "Signatures field excluded from signed content"
+    },
+    "CARD-SIGN-003": {
+      "section": "8.4.2",
+      "level": "MUST",
+      "title": "Signature protected header includes required parameters"
+    },
+    "CARD-SIGN-004": {
+      "section": "8.4.3",
+      "level": "MUST",
+      "title": "Expired or revoked keys must not be used for verification"
+    },
+    "CARD-STRUCT-001": {
+      "section": "4.4.1",
+      "level": "MUST",
+      "title": "AgentCard contains required fields"
+    },
+    "CORE-CANCEL-001": {
+      "section": "3.1.5",
+      "level": "MUST",
+      "title": "CancelTask returns updated task with cancellation status"
+    },
+    "CORE-CANCEL-002": {
+      "section": "3.1.5",
+      "level": "MUST",
+      "title": "CancelTask returns TaskNotCancelableError for terminal tasks"
+    },
+    "CORE-CANCEL-003": {
+      "section": "3.1.5",
+      "level": "MUST",
+      "title": "CancelTask returns TaskNotFoundError for invalid task ID"
+    },
+    "CORE-CAP-001": {
+      "section": "3.3.4",
+      "level": "MUST",
+      "title": "Push notification operations return error when not supported"
+    },
+    "CORE-CAP-002": {
+      "section": "3.3.4",
+      "level": "MUST",
+      "title": "Streaming operations return error when not supported"
+    },
+    "CORE-CAP-003": {
+      "section": "3.3.4",
+      "level": "MUST",
+      "title": "Extended agent card operations return error when not supported"
+    },
+    "CORE-CAP-004": {
+      "section": "3.3.4",
+      "level": "MUST",
+      "title": "Required extension missing returns ExtensionSupportRequiredError"
+    },
+    "CORE-ERR-001": {
+      "section": "3.3.2",
+      "level": "MUST",
+      "title": "Server returns appropriate errors with actionable information"
+    },
+    "CORE-ERR-002": {
+      "section": "3.3.2",
+      "level": "MUST",
+      "title": "Server validates all input parameters before processing"
+    },
+    "CORE-EXECUTION-MODE-001": {
+      "section": "3.2.2",
+      "level": "MUST",
+      "title": "Blocking mode waits for terminal or interrupted state"
+    },
+    "CORE-EXECUTION-MODE-002": {
+      "section": "3.2.2",
+      "level": "MUST",
+      "title": "Non-blocking mode returns immediately"
+    },
+    "CORE-GET-001": {
+      "section": "3.1.3",
+      "level": "MUST",
+      "title": "GetTask returns current task state"
+    },
+    "CORE-GET-002": {
+      "section": "3.1.3",
+      "level": "MUST",
+      "title": "GetTask returns TaskNotFoundError for invalid task ID"
+    },
+    "CORE-HIST-001": {
+      "section": "3.2.4",
+      "level": "SHOULD",
+      "title": "historyLength=0 omits history from response"
+    },
+    "CORE-HIST-002": {
+      "section": "3.2.4",
+      "level": "MUST",
+      "title": "History length does not exceed requested historyLength"
+    },
+    "CORE-HIST-003": {
+      "section": "3.2.4",
+      "level": "SHOULD",
+      "title": "historyLength=0 on SendMessage omits history from response"
+    },
+    "CORE-HIST-004": {
+      "section": "3.2.4",
+      "level": "MAY",
+      "title": "Agents may persist messages in task history"
+    },
+    "CORE-HIST-005": {
+      "section": "3.2.4",
+      "level": "SHOULD",
+      "title": "History messages are in chronological order"
+    },
+    "CORE-HIST-006": {
+      "section": "3.2.4",
+      "level": "SHOULD",
+      "title": "History content matches exchanged messages"
+    },
+    "CORE-LIST-001": {
+      "section": "3.1.4",
+      "level": "MUST",
+      "title": "ListTasks returns only authorized tasks"
+    },
+    "CORE-LIST-002": {
+      "section": "3.1.4",
+      "level": "MUST",
+      "title": "ListTasks uses cursor-based pagination"
+    },
+    "CORE-LIST-003": {
+      "section": "3.1.4",
+      "level": "MUST",
+      "title": "ListTasks sorts by status timestamp descending"
+    },
+    "CORE-LIST-004": {
+      "section": "3.1.4",
+      "level": "MUST",
+      "title": "ListTasks nextPageToken empty string on final page"
+    },
+    "CORE-LIST-005": {
+      "section": "3.1.4",
+      "level": "MUST",
+      "title": "ListTasks omits artifacts when includeArtifacts is false"
+    },
+    "CORE-MULTI-001": {
+      "section": "3.4.1",
+      "level": "MAY",
+      "title": "Agent may generate contextId when not provided"
+    },
+    "CORE-MULTI-001a": {
+      "section": "3.4.1",
+      "level": "MUST",
+      "title": "Generated contextId must be included in response"
+    },
+    "CORE-MULTI-002": {
+      "section": "3.4.1",
+      "level": "MAY",
+      "title": "Agent may accept client-provided contextId"
+    },
+    "CORE-MULTI-002a": {
+      "section": "3.4.1",
+      "level": "MUST",
+      "title": "Agent rejects unacceptable client-provided contextId"
+    },
+    "CORE-MULTI-003": {
+      "section": "3.4.2",
+      "level": "MUST",
+      "title": "Agent generates unique taskId for new tasks"
+    },
+    "CORE-MULTI-004": {
+      "section": "3.4.2",
+      "level": "MUST",
+      "title": "Agent returns TaskNotFoundError for invalid taskId in message"
+    },
+    "CORE-MULTI-005": {
+      "section": "3.4.3",
+      "level": "MUST",
+      "title": "Agent infers contextId from task when only taskId provided"
+    },
+    "CORE-MULTI-006": {
+      "section": "3.4.3",
+      "level": "MUST",
+      "title": "Agent rejects mismatching contextId and taskId"
+    },
+    "CORE-SEND-001": {
+      "section": "3.1.1",
+      "level": "MUST",
+      "title": "SendMessage returns Task or Message"
+    },
+    "CORE-SEND-002": {
+      "section": "3.1.1",
+      "level": "MUST",
+      "title": "SendMessage rejects messages to terminal tasks"
+    },
+    "CORE-SEND-003": {
+      "section": "3.1.1",
+      "level": "MUST",
+      "title": "SendMessage returns ContentTypeNotSupportedError for unsupported media"
+    },
+    "CORE-STREAM-001": {
+      "section": "3.1.2",
+      "level": "MUST",
+      "title": "SendStreamingMessage establishes streaming connection"
+    },
+    "CORE-STREAM-002": {
+      "section": "3.1.2",
+      "level": "MUST",
+      "title": "Message-only stream contains exactly one Message then closes"
+    },
+    "CORE-STREAM-003": {
+      "section": "3.1.2",
+      "level": "MUST",
+      "title": "Task lifecycle stream begins with Task and closes at terminal state"
+    },
+    "DM-ART-001": {
+      "section": "4.1.7",
+      "level": "MUST",
+      "title": "Artifact contains required fields"
+    },
+    "DM-MSG-001": {
+      "section": "4.1.4",
+      "level": "MUST",
+      "title": "Message contains required fields"
+    },
+    "DM-MSG-002": {
+      "section": "4.1.5",
+      "level": "MUST",
+      "title": "Role uses valid enumeration values"
+    },
+    "DM-PART-001": {
+      "section": "4.1.6",
+      "level": "MUST",
+      "title": "Part uses oneof semantics"
+    },
+    "DM-SERIAL-001": {
+      "section": "5.5",
+      "level": "MUST",
+      "title": "JSON serialization uses camelCase field names"
+    },
+    "DM-SERIAL-002": {
+      "section": "5.5",
+      "level": "MUST",
+      "title": "Enum values use ProtoJSON string representation"
+    },
+    "DM-SERIAL-003": {
+      "section": "5.6.1",
+      "level": "MUST",
+      "title": "Timestamps use ISO 8601 format in UTC"
+    },
+    "DM-SERIAL-004": {
+      "section": "5.7",
+      "level": "MUST",
+      "title": "Required fields must be present in messages"
+    },
+    "DM-SERIAL-005": {
+      "section": "5.7",
+      "level": "SHOULD",
+      "title": "Implementations should ignore unrecognized fields"
+    },
+    "DM-STATUS-001": {
+      "section": "4.1.2",
+      "level": "MUST",
+      "title": "TaskStatus contains required state field"
+    },
+    "DM-TASK-001": {
+      "section": "4.1.1",
+      "level": "MUST",
+      "title": "Task object contains required fields"
+    },
+    "DM-TASK-002": {
+      "section": "4.1.3",
+      "level": "MUST",
+      "title": "TaskState uses valid enumeration values"
+    },
+    "GRPC-ERR-001": {
+      "section": "10.6",
+      "level": "MUST",
+      "title": "A2A errors include ErrorInfo in status details"
+    },
+    "GRPC-ERR-002": {
+      "section": "5.4",
+      "level": "MUST",
+      "title": "A2A error types mapped to correct gRPC status codes"
+    },
+    "GRPC-ERR-003": {
+      "section": "10.7",
+      "level": "MUST",
+      "title": "gRPC streaming uses server streaming RPCs"
+    },
+    "GRPC-META-001": {
+      "section": "10.2",
+      "level": "MUST",
+      "title": "Service parameters transmitted as gRPC metadata"
+    },
+    "GRPC-SVC-001": {
+      "section": "10.1",
+      "level": "MUST",
+      "title": "Implement A2AService gRPC service"
+    },
+    "GRPC-SVC-002": {
+      "section": "10.1",
+      "level": "MUST",
+      "title": "Use Protocol Buffers version 3 serialization"
+    },
+    "GRPC-SVC-003": {
+      "section": "10.1",
+      "level": "MUST",
+      "title": "gRPC over HTTP/2 with TLS"
+    },
+    "HTTP_JSON-ERR-001": {
+      "section": "11.6",
+      "level": "MUST",
+      "title": "Error responses use google.rpc.Status JSON representation"
+    },
+    "HTTP_JSON-ERR-002": {
+      "section": "11.6",
+      "level": "MUST",
+      "title": "A2A errors include ErrorInfo in details array"
+    },
+    "HTTP_JSON-FMT-001": {
+      "section": "11.4",
+      "level": "MUST",
+      "title": "Request and response JSON follows the protobuf schema"
+    },
+    "HTTP_JSON-QP-001": {
+      "section": "11.5",
+      "level": "MUST",
+      "title": "Query parameter names use camelCase"
+    },
+    "HTTP_JSON-SSE-001": {
+      "section": "11.7",
+      "level": "MUST",
+      "title": "REST streaming uses Server-Sent Events"
+    },
+    "HTTP_JSON-STATUS-001": {
+      "section": "5.4",
+      "level": "MUST",
+      "title": "A2A errors map to correct HTTP status codes"
+    },
+    "HTTP_JSON-SVC-001": {
+      "section": "11.1",
+      "level": "SHOULD",
+      "title": "Content-Type is an accepted JSON media type"
+    },
+    "HTTP_JSON-SVC-002": {
+      "section": "11.2",
+      "level": "MUST",
+      "title": "Service parameters transmitted as HTTP headers"
+    },
+    "HTTP_JSON-URL-001": {
+      "section": "11.3",
+      "level": "MUST",
+      "title": "RESTful resource-based URL patterns"
+    },
+    "HTTP_JSON-URL-002": {
+      "section": "11.3",
+      "level": "MUST",
+      "title": "Standard HTTP methods for each operation"
+    },
+    "JSONRPC-ERR-001": {
+      "section": "9.5",
+      "level": "MUST",
+      "title": "Error responses use JSON-RPC 2.0 error object structure"
+    },
+    "JSONRPC-ERR-002": {
+      "section": "9.5",
+      "level": "MUST",
+      "title": "A2A-specific errors use codes -32001 to -32099"
+    },
+    "JSONRPC-ERR-003": {
+      "section": "9.5",
+      "level": "SHOULD",
+      "title": "Well-known error detail types refine error reporting"
+    },
+    "JSONRPC-FMT-001": {
+      "section": "9.1",
+      "level": "MUST",
+      "title": "Requests use JSON-RPC 2.0 format"
+    },
+    "JSONRPC-FMT-002": {
+      "section": "9.1",
+      "level": "MUST",
+      "title": "Content-Type is application/json"
+    },
+    "JSONRPC-SSE-001": {
+      "section": "9.4.2",
+      "level": "MUST",
+      "title": "Streaming uses Server-Sent Events with text/event-stream"
+    },
+    "JSONRPC-SSE-002": {
+      "section": "5.4",
+      "level": "MUST",
+      "title": "A2A error types mapped to correct JSON-RPC error codes"
+    },
+    "JSONRPC-SVC-001": {
+      "section": "9.1",
+      "level": "MUST",
+      "title": "Method names use PascalCase matching gRPC conventions"
+    },
+    "JSONRPC-SVC-002": {
+      "section": "9.2",
+      "level": "MUST",
+      "title": "Service parameters transmitted as HTTP headers"
+    },
+    "PUSH-CREATE-001": {
+      "section": "3.1.7",
+      "level": "MUST",
+      "title": "CreatePushNotificationConfig establishes webhook endpoint"
+    },
+    "PUSH-CREATE-002": {
+      "section": "3.1.7",
+      "level": "MUST",
+      "title": "Push config persists until task completion or deletion"
+    },
+    "PUSH-DEL-001": {
+      "section": "3.1.10",
+      "level": "MUST",
+      "title": "DeletePushNotificationConfig permanently removes config"
+    },
+    "PUSH-DEL-002": {
+      "section": "3.1.10",
+      "level": "MUST",
+      "title": "DeletePushNotificationConfig is idempotent"
+    },
+    "PUSH-DELIVER-001": {
+      "section": "4.3.3",
+      "level": "MUST",
+      "title": "Agent includes authentication in webhook requests"
+    },
+    "PUSH-DELIVER-002": {
+      "section": "4.3.3",
+      "level": "MUST",
+      "title": "Agent attempts delivery at least once per webhook"
+    },
+    "PUSH-DELIVER-003": {
+      "section": "4.3.3",
+      "level": "MUST",
+      "title": "Webhook payload uses StreamResponse format"
+    },
+    "PUSH-GET-001": {
+      "section": "3.1.8",
+      "level": "MUST",
+      "title": "GetPushNotificationConfig returns configuration details"
+    },
+    "PUSH-GET-002": {
+      "section": "3.1.8",
+      "level": "MUST",
+      "title": "GetPushNotificationConfig fails for nonexistent config"
+    },
+    "PUSH-LIST-001": {
+      "section": "3.1.9",
+      "level": "MUST",
+      "title": "ListPushNotificationConfigs returns all active configs"
+    },
+    "STREAM-ORDER-001": {
+      "section": "3.5.2",
+      "level": "MUST",
+      "title": "Events delivered in generation order"
+    },
+    "STREAM-ORDER-002": {
+      "section": "3.5.2",
+      "level": "MUST",
+      "title": "Events broadcast to all active streams"
+    },
+    "STREAM-ORDER-003": {
+      "section": "3.5.2",
+      "level": "MUST",
+      "title": "Each stream receives same events in same order"
+    },
+    "STREAM-ORDER-004": {
+      "section": "3.5.2",
+      "level": "MUST",
+      "title": "Closing one stream does not affect others"
+    },
+    "STREAM-SUB-001": {
+      "section": "3.1.6",
+      "level": "MUST",
+      "title": "SubscribeToTask returns Task as first event"
+    },
+    "STREAM-SUB-002": {
+      "section": "3.1.6",
+      "level": "MUST",
+      "title": "SubscribeToTask stream terminates at terminal state"
+    },
+    "STREAM-SUB-003": {
+      "section": "3.1.6",
+      "level": "MUST",
+      "title": "SubscribeToTask rejects terminal tasks"
+    },
+    "STREAM-SUB-004": {
+      "section": "3.1.6",
+      "level": "MUST",
+      "title": "SubscribeToTask returns TaskNotFoundError for invalid task"
+    },
+    "VER-CLIENT-001": {
+      "section": "3.6.1",
+      "level": "MUST",
+      "title": "Clients must send A2A-Version header with each request"
+    },
+    "VER-CLIENT-002": {
+      "section": "3.6",
+      "level": "MUST",
+      "title": "Patch version numbers must not affect negotiation"
+    },
+    "VER-SERVER-001": {
+      "section": "3.6.2",
+      "level": "MUST",
+      "title": "Agent processes requests using requested version semantics"
+    },
+    "VER-SERVER-002": {
+      "section": "3.6.2",
+      "level": "MUST",
+      "title": "Agent returns VersionNotSupportedError for unsupported version"
+    },
+    "VER-SERVER-003": {
+      "section": "3.6.2",
+      "level": "MUST",
+      "title": "Agent interprets empty version header as 0.3"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+name: TCK comparison
+
+# Runs a2a-testbed and the official A2A TCK against the hosted reference
+# agents and writes where their verdicts differ to the job summary (the
+# Action's tck stage). A report, not a gate: a disagreement is something to
+# look into on either side, so the job does not fail on it.
+
+on:
+  schedule:
+    - cron: "23 7 * * 2"
+  workflow_dispatch:
+    inputs:
+      tck-ref:
+        description: a2aproject/a2a-tck ref to run
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: ${{ matrix.agent }}
+    strategy:
+      fail-fast: false
+      matrix:
+        agent:
+          - https://math.a2a-testbed.com
+          - https://tasks.a2a-testbed.com
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: a2a
+        uses: ./
+        continue-on-error: true
+        with:
+          url: ${{ matrix.agent }}
+          tck: true
+          tck-ref: ${{ inputs.tck-ref || 'main' }}
+          tck-level: ""
+          push-receiver: hosted
+          upload-sarif: "false"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tck-comparison-${{ strategy.job-index }}
+          path: ${{ steps.a2a.outputs.report-dir }}
